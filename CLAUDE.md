@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Shaje is a planned browser-based text-to-speech performance editor for game dialogue. **Shaje itself has not been started.** The only code is `line-reading/`, the working prototype it will be built from.
 
 - `docs/design/design-brief.md` is the specification. Read the relevant section before designing or building anything. Items marked **[Proposed]** are not approved.
-- `docs/design/` also holds open design questions. `docs/implementation/ledger.md` tracks progress and technical choices. Add files to either folder as needed.
+- `docs/implementation/ledger.md` tracks progress and technical choices. `docs/implementation/stage-1-plan.md` is the current plan. Add files to `docs/design/` or `docs/implementation/` as needed.
 - The brief's "Build order" has five stages, each usable before the next begins. "Checks that matter most" lists the behavior to test for.
 - `line-reading/README.md` explains how text becomes sound and lists known traps.
 

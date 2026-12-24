@@ -6,7 +6,9 @@ Items marked **[Proposed]** are suggestions the project owner has not approved y
 
 A text-to-speech performance editor for game dialogue. It gives fine-grained control over how each line is spoken (pitch, stress, weight and more, over time) and arranges lines in a dialogue graph. A chain of effects stacks variations in delivery, such as uptalk or an accent. Speech comes from Klatt-style synthesis, for a sound that is retro but intelligible and highly adjustable.
 
-It runs in the browser, on desktop and phones. The main target is Godot, but nothing in the output should depend on it.
+It runs in the browser, on desktop and phones, as a website published with GitHub Pages. The main target is Godot, but nothing in the output should depend on it.
+
+It is designed and tested for English. Text in other languages is not blocked, but gets no special support.
 
 ## Name and look
 
@@ -25,6 +27,8 @@ Replace three things:
 - **The per-syllable sliders,** with the curve window described below.
 - **Main-thread rendering.** Consonant noise took 0.2 to 0.4 seconds to render per second of speech in testing, and it freezes the page meanwhile. Move it to a Web Worker and cache the result per node.
 - **ScriptProcessorNode,** which is deprecated, with an AudioWorklet.
+
+Also replace the browser's low-pass filter and limiter with our own, and run all sound at 44.1 kHz, so playback and exports match and browsers differ as little as possible.
 
 ## Core concepts
 
@@ -53,7 +57,7 @@ Source  →  Effect rack  →  Manual edits (pinned last)  →  Sound
 
 1. **Source:** everything that decides which sounds are spoken and how long they last. Pronunciation fixes come first so that an accent still applies to a corrected word. Lengths and silences come first because some effects depend on real time: a 5 Hz vibrato stretched to 180% afterwards would slow to 2.8 Hz.
 2. **Effect rack:** effects, in order.
-3. **Manual edits:** the user's curves. Internally this is an effect like any other, pinned to the end. Allowing more of them mid-chain later should need no change to the save format.
+3. **Manual edits:** the user's curves. They are final adjustments, added to whatever is underneath and never replacing it, so vibrato can still be heard through a smooth line drawn over it. Internally this is an effect like any other, pinned to the end. Allowing more of them mid-chain later should need no change to the save format.
 
 ### Utterance
 
@@ -63,6 +67,7 @@ Rules that keep this safe:
 
 - **Every syllable has a stable ID.** Curves belong to a syllable, not to a time in the line.
 - **Curve positions run from 0 to 1 within a syllable.** Changing sounds changes durations: dropping the R's from "Park the car in the yard" shortened "park" from 317 to 274 ms.
+- **Curves are stored as drawn and interpolated when read,** in straight lines between points, so stretching a syllable and shrinking it again loses nothing. Where two syllables meet at different values, the join is blended over about 40 ms.
 - **Curves are offsets that add up.** If Uptalk adds 4 semitones and the user draws −1, the result is +3. Offsets apply to the engine's own reading, so when stress changes the natural melody, the user's edits move with it. Limits are applied once, at the end.
 - **Timing is worked out on request.** An effect that needs real durations or pitch asks the Utterance, which recompiles only if its syllables changed. Recompiling takes about 4 ms. Consonant noise is rendered once, at the end.
 - **Curves on a missing syllable are kept but inactive,** and return if the syllable does. An effect that splits or merges syllables must say which new syllables inherit which curves.
@@ -71,13 +76,15 @@ Rules that keep this safe:
 
 Correcting one word must not throw away the work on the others.
 
+A word here is a displayed word. It holds every syllable spoken for it, which may be several spoken words ("42" is "forty two") or none.
+
 1. The new text is compared with the old, word by word, to find what was kept, added, removed or replaced.
-2. Kept words keep everything: pronunciation, stress, lengths, silences, curves and per-syllable effect amounts.
+2. Kept words keep everything the user set: pronunciation, stress, phrase endings, lengths, silences, curves and per-syllable effect amounts. The engine re-reads the rest, because some words change with their neighbors: "the" differs in "the apple" and "the car".
 3. A preview shows the result, and the user can change any match before the node is updated. Nothing is written until they accept.
 
 For example, changing "I never said she stole my money" to "I never said he stole my wallet" keeps five words and replaces two.
 
-- A replaced word with the same number of syllables ("money" and "wallet") inherits the old word's edits, marked in the preview. Otherwise it starts fresh.
+- A replaced word with the same number of syllables ("money" and "wallet") inherits the old word's curves, lengths, silences, per-syllable effect amounts and any stress the user set, marked in the preview. It never inherits pronunciation. Otherwise it starts fresh.
 - The preview is skipped when no edits would be lost and nothing was inherited. Undo still covers it.
 
 **Direct syllable editing.** Syllables can also be added, removed and changed one at a time in the syllable row, without touching the text. The text is then what the game displays and the syllables are what is spoken, and the two may differ.
@@ -167,7 +174,7 @@ These are not curves and need their own controls:
 
 - **Stress** makes the engine redo the rhythm and melody of the whole line.
 - **Length** stretches time within a syllable.
-- **Silences** can be inserted between syllables and resized. They appear as blocks in the curve window, resized by dragging an edge, with the length shown in milliseconds.
+- **Silences** can be inserted between syllables or after the last one, and resized. A silence follows the engine, which shortens it as speed rises, until the user resizes it. Then it stays at that length. They appear as blocks in the curve window, resized by dragging an edge, with the length shown in milliseconds.
 
 Separate a phrase's ending (falling, rising, continuing) from the silence after it. The engine ties them together, but they can be split: a rising ending kept its full rise when its pause was cut from 424 to 30 ms.
 
@@ -279,7 +286,7 @@ Each stage should be usable before starting the next.
 
 - Saving and reloading a project gives identical audio.
 - A curve drawn on "car" stays on "car" when R-dropping is turned on, and is unchanged when it is turned off again.
-- Changing one word of a line leaves the audio settings of every other word untouched.
+- Changing one word of a line leaves every audio setting the user made on the other words untouched.
 - A pronunciation fix still receives an accent added later.
 - Vibrato keeps its rate when a syllable is made longer.
 - Moving a set of effects into a rack does not change the sound.

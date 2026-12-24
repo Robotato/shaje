@@ -6,7 +6,7 @@ Where the build stands, and the technical choices made along the way. What Shaje
 
 | Stage | Status |
 |---|---|
-| 1. One node | Design questions open: [stage-1-questions.md](../design/stage-1-questions.md) |
+| 1. One node | Planned, not started: [stage-1-plan.md](stage-1-plan.md) |
 | 2. Effects | Not started |
 | 3. Profiles | Not started |
 | 4. The graph | Not started |
@@ -29,10 +29,14 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 - Length is one amount per syllable, as in the prototype.
 - Curves and voice settings keep the prototype's ranges. Size has no per-syllable range there, so it takes weight's: ±0.6.
 - One undo history covers the whole project, and is not saved in the file.
-- English only.
 - Stage 1 keeps the prototype's colors and fonts, moved into the theme file.
+
+## Open
+
+- **License.** The repository is public but has none, so nobody else has permission to reuse it. The owner is deciding. This does not block stage 1.
 
 ## Engine problems found
 
 - "Wait—what?" is read as a single word, because the dash has no spaces around it.
 - "Dr. Smith" is read as "Drive", then a full stop.
+- Only English text produces ARPAbet, so only English can be edited by syllable. Spanish and French are read with English rules. Chinese, Japanese and Russian fail with an error written in Chinese, and in a mixed line such as "Hello 世界" the Chinese is skipped without warning.
