@@ -18,10 +18,10 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 
 | Step | Status |
 |---|---|
-| 1. Foundations | Built. Owner to confirm the published page loads |
+| 1. Foundations | Done |
 | 2. Engine | Built. Owner to compare the limiters by ear |
-| 3. Utterance and project format | Not started |
-| 4. A page that speaks | Not started |
+| 3. Utterance and project format | Done |
+| 4. A page that speaks | Built. Owner to try it on a phone |
 | 5. Syllable row | Not started |
 | 6. Curve window | Not started |
 | 7. Silences | Not started |
@@ -39,6 +39,7 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 | Vite to build, Vitest and Playwright to test | The usual companions to the above. Playwright covers the interface in a real browser |
 | The text engine's separate WebAssembly file, not the version with it built in | The page and the worker share one download instead of loading 3.6 MB each |
 | Our limiter follows the browser's compression curve, with simpler timing | Measured against Chromium on five varied lines, the difference is 31 to 51 dB below the signal. Like the browser's, it does not stop a line shouted at +9 dB from clipping |
+| The page and the worker each load the text engine | Reading a line takes a few milliseconds, so the page can do it at once and always has up-to-date timing. Only the slow part, consonant noise, waits for the worker |
 
 ## Assumed unless the owner objects
 
@@ -53,6 +54,7 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 
 ## Engine problems found
 
-- "Wait—what?" is read as a single word, because the dash has no spaces around it.
-- "Dr. Smith" is read as "Drive", then a full stop.
+- "Wait—what?" is read as a single word. Fixed in `read-line.ts`, which splits words at dashes.
+- "Dr. Smith" is read as "Drive", then a full stop. Fixed in `read-line.ts` for Dr., Mr., Mrs., Ms., Prof. and St.
+- Abbreviations with inner full stops are misread: "a.m." as "am", "e.g." as "egg". Not fixed. The user can correct the pronunciation.
 - Only English text produces ARPAbet, so only English can be edited by syllable. Spanish and French are read with English rules. Chinese, Japanese and Russian fail with an error written in Chinese, and in a mixed line such as "Hello 世界" the Chinese is skipped without warning.

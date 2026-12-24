@@ -1,0 +1,37 @@
+/* Every color, font and border in Shaje. Change the look here, without touching the features. */
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/pixelify-sans/500.css';
+@import '@fontsource/pixelify-sans/700.css';
+
+:root {
+  color-scheme: light dark;
+
+  --font-text: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  --font-display: 'Pixelify Sans', 'Courier New', monospace;
+
+  --color-page: light-dark(#dfe3ec, #1b1730);
+  --color-panel: light-dark(#eef0f6, #120f22);
+  --color-ink: light-dark(#1d1836, #eeecfa);
+  --color-soft-ink: light-dark(#4d4869, #b9b3d6);
+  --color-line: light-dark(#a9aec4, #4b4570);
+  --color-faint-line: light-dark(#cfd4e2, #2b2648);
+  --color-button: light-dark(#1d1836, #eeecfa);
+  --color-button-ink: light-dark(#ffffff, #1b1730);
+  --color-selected: light-dark(#c8cde0, #3a3460);
+  --color-focus: light-dark(#5b2bd6, #b9a2ff);
+  --color-warning: light-dark(#9c1f3b, #ff9db0);
+
+  /* The size and weight pad: one color per corner, always with dark ink on top. */
+  --pad-small-heavy: #ff7a59;
+  --pad-large-heavy: #a868c9;
+  --pad-small-light: #aac4ff;
+  --pad-large-light: #70cfc2;
+  --pad-ink: #1d1836;
+  --pad-ring-edge: #ffffff;
+
+  --border: 2px solid var(--color-line);
+  --border-strong: 2px solid var(--color-ink);
+  --border-faint: 1px solid var(--color-faint-line);
+  --focus-ring: 3px solid var(--color-focus);
+}

@@ -1,0 +1,319 @@
+/* Where things go. Colors, fonts and borders come from theme.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font: 1.0625rem/1.5 var(--font-text);
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  margin: 0;
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.3rem;
+}
+p {
+  margin: 0;
+}
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: var(--border-strong);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.primary {
+  background: var(--color-button);
+  color: var(--color-button-ink);
+}
+button[aria-pressed='true'] {
+  background: var(--color-selected);
+}
+input[type='text'],
+textarea {
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: var(--border);
+  border-radius: 0;
+  background: var(--color-panel);
+  color: inherit;
+  resize: vertical;
+}
+input[type='range'] {
+  accent-color: var(--color-ink);
+  margin: 0;
+  cursor: pointer;
+}
+input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-ink);
+}
+.soft {
+  color: var(--color-soft-ink);
+}
+.warning {
+  color: var(--color-warning);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The bars: files at the top, playback beside them, or at the bottom on a phone. */
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.top-bar,
+.playback-bar {
+  background: var(--color-page);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bars {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: calc(0.6rem + env(safe-area-inset-top)) 1.25rem 0.6rem;
+  background: var(--color-page);
+  border-bottom: var(--border);
+}
+.top-bar h1 {
+  margin-right: 0.75rem;
+}
+.play {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  min-width: 6.5rem;
+}
+.loop {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.4rem;
+  cursor: pointer;
+}
+.playback-note {
+  min-width: 6rem;
+}
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: var(--border);
+  background: var(--color-selected);
+}
+.node-pane {
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+  display: grid;
+  gap: 1.5rem;
+}
+.node-pane > * {
+  min-width: 0;
+}
+
+/* Voice settings are set apart, because they can be played live. */
+.voice-settings {
+  border: var(--border-strong);
+  background: var(--color-panel);
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.9rem;
+}
+.voice-settings header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.voice-settings header button {
+  min-height: 2.75rem;
+}
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.6rem 1.5rem;
+}
+.slider label {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.slider output {
+  font-weight: 400;
+  color: var(--color-soft-ink);
+}
+.slider input {
+  width: 100%;
+  height: 2.25rem;
+}
+.pad-layout {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 24rem);
+  gap: 0.75rem;
+  justify-content: start;
+}
+.slider.vertical {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  width: 4.25rem;
+}
+.slider.vertical label {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.slider.vertical input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 2.25rem;
+  height: 100%;
+  min-height: 10rem;
+  touch-action: none;
+}
+.pad-layout .below {
+  grid-column: 1 / -1;
+}
+.pad {
+  position: relative;
+  aspect-ratio: 1;
+  border: var(--border-strong);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.pad:active {
+  cursor: grabbing;
+}
+.pad canvas,
+.pad svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pad canvas {
+  image-rendering: pixelated;
+}
+.pad text {
+  font: 500 5px var(--font-display);
+  fill: var(--pad-ink);
+  text-anchor: middle;
+}
+.pad .zone-edge {
+  stroke: var(--pad-ink);
+  stroke-opacity: 0.55;
+  stroke-width: 0.5;
+  stroke-dasharray: 0.5 2;
+}
+.pad .ring-edge {
+  fill: none;
+  stroke: var(--pad-ring-edge);
+}
+.pad .ring {
+  fill: none;
+  stroke: var(--pad-ink);
+}
+
+.line-editor {
+  display: grid;
+  gap: 0.75rem;
+}
+.line-editor label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 700;
+}
+.line-editor .character {
+  max-width: 20rem;
+}
+footer {
+  max-width: 70rem;
+  width: 100%;
+  margin: auto auto 0;
+  padding: 1rem 1.25rem 1.5rem;
+  color: var(--color-soft-ink);
+  font-size: 0.95rem;
+}
+footer a {
+  color: inherit;
+}
+/* Phones. Keep these last, because they override rules above. */
+@media (max-width: 45rem) {
+  .bars {
+    padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.5rem;
+  }
+  .top-bar {
+    gap: 0.4rem;
+  }
+  .top-bar h1 {
+    font-size: 1.35rem;
+    margin-right: 0.3rem;
+  }
+  .top-bar button {
+    padding-inline: 0.55rem;
+  }
+  .pad-layout {
+    gap: 0.5rem;
+  }
+  .slider.vertical {
+    width: 3.5rem;
+  }
+  .pad text {
+    font-size: 7px;
+  }
+  .playback-bar {
+    position: fixed;
+    inset: auto 0 0;
+    padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+    border-top: var(--border);
+  }
+  /* Room for the playback bar. */
+  footer {
+    padding-bottom: 6rem;
+  }
+}

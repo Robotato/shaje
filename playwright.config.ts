@@ -6,6 +6,7 @@ const PORT = 4317;
 export default defineConfig({
   testDir: 'tests/browser',
   fullyParallel: true,
+  workers: 4,
   forbidOnly: !!process.env.CI,
   use: { baseURL: `http://localhost:${PORT}`, trace: process.env.CI ? 'retain-on-failure' : 'off' },
   projects: [
