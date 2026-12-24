@@ -61,9 +61,6 @@ Engine logic is split between `src/` and the pages:
 
 - **Every render must be sample-identical for the same node.** Create voices with `createVoice(nodeId, sampleRate)`, never `new Generator(...)`, and make a new one at the start of each render, including each pass of a loop. A `Generator` keeps random, filter and timing state from what it last played. Consonant noise is already repeatable (`seed: 1`); keep that seed.
 - **`klatt-syn` is patched** (`patches/`, applied by `patch-package` after install) to take a `random` function. `createVoice` throws if the patch is missing. Upgrading the package means redoing the patch.
-- **Noise must belong to its syllable** (owner's decision, not built yet): editing one syllable must leave the noise in the others unchanged. Today both synths draw noise in order along the line, so:
-  - Voice breath noise changes in every syllable after one whose length changes.
-  - Consonant noise survives a length change, but changes in every syllable after an added or removed consonant. The engine has one `seed` per plan and ignores a seed on an individual consonant.
 - **Changing `src/random.js` changes how every saved line sounds.**
 - **Sample-identical holds at one sample rate.** A different rate draws a different number of random values per second, so 48 kHz playback and a 44.1 kHz export will not match sample for sample.
 - **Do not upgrade `klatt-lf-synth` or `klatt-syn` casually.** They are pinned because a new version can change how every saved line sounds.
