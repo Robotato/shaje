@@ -23,9 +23,9 @@ npm run calibrate    # overwrites data/loudness.json; run after changing openPha
 npm run tracks       # overwrites data/preset-tracks.json
 ```
 
-`npm run calibrate` changes some values by about 0.1 dB on every run, because of the randomness described below. A diff that small is not a real change.
+`npm run calibrate` changes some values by about 0.1 dB on every run, because it uses an unseeded `Generator`. A diff that small is not a real change.
 
-Tests cover `src/` only. Nothing tests the pages, so check page changes in a browser.
+The two pages are prototypes kept for reference. They need no test coverage; their value is the sharp edges they exposed.
 
 ## Architecture
 
@@ -59,7 +59,10 @@ Engine logic is split between `src/` and the pages:
 
 ## Constraints
 
-- **The voiced part is not deterministic.** klatt-syn uses unseeded `Math.random()` for its noise source and flutter offset (`node_modules/klatt-syn/dist/Klatt.js`), so two renders of the same line differ. The brief requires identical audio after reload and repeatable exports, so this needs solving in Shaje. Consonant noise is repeatable (`seed: 1`).
+- **Every render must be sample-identical for the same node.** Create voices with `createVoice(nodeId, sampleRate)`, never `new Generator(...)`, and make a new one at the start of each render, including each pass of a loop. A `Generator` keeps random, filter and timing state from what it last played. Consonant noise is already repeatable (`seed: 1`); keep that seed.
+- **`klatt-syn` is patched** (`patches/`, applied by `patch-package` after install) to take a `random` function. `createVoice` throws if the patch is missing. Upgrading the package means redoing the patch.
+- **Changing `src/random.js` changes how every saved line sounds.**
+- **Sample-identical holds at one sample rate.** A different rate draws a different number of random values per second, so 48 kHz playback and a 44.1 kHz export will not match sample for sample.
 - **Do not upgrade `klatt-lf-synth` or `klatt-syn` casually.** They are pinned because a new version can change how every saved line sounds.
 - **Validate ARPAbet with `syllablesFromPronunciation`** before it reaches the engine, which reads unknown sounds aloud as letters.
 - **Syllables are matched to words by count**, since ARPAbet input loses word boundaries. `composeLine` throws if the count changes.

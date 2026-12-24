@@ -28,8 +28,10 @@ Pitch, loudness, weight, size and melody only affect step 5, so they change live
 |---|---|
 | `src/voice.js` | Synth settings, noise rendering, and single-phrase support for Size and Weight |
 | `src/line.js` | Words, syllables, length, and per-syllable curves for Line Reading |
+| `src/random.js` | Repeatable random numbers, seeded from a node ID |
 | `src/wav.js` | WAV and zip writers |
 | `pages/*.html` | Interface, playback and WAV rendering. Placeholders are filled by the build |
+| `patches/` | Our change to klatt-syn, applied by `npm install` |
 | `data/loudness.json` | Volume correction by weight and size. Rebuild with `npm run calibrate` |
 | `data/preset-tracks.json` | Built-in phrases for Size and Weight. Rebuild with `npm run tracks` |
 
@@ -39,6 +41,7 @@ Pitch, loudness, weight, size and melody only affect step 5, so they change live
 - **ARPAbet loses word boundaries.** The page keeps its own list of words and matches syllables by count. `composeLine` throws if the count changes.
 - **Plans must stay complete.** `synthesizeFromPlan` rejects a plan whose `landmarks` is missing.
 - **Engine versions are pinned.** A new version can change how every saved line sounds.
+- **klatt-syn is patched** to accept a `random` function in place of `Math.random`. Use `createVoice(nodeId, sampleRate)` for repeatable sound, and make a new voice for every render. The two pages still use a plain `Generator`, so they vary slightly each time.
 - **Rendering blocks the page.** Step 4 runs on the main thread, about half a second for a short line. A Web Worker would fix that.
 - **Playback uses ScriptProcessorNode,** which is deprecated. It keeps everything in one file; an AudioWorklet is the modern replacement.
 - **Inside a claude.ai artifact,** `.wav` downloads are not allowed, so the page saves a zip through `claude.use('downloads')`. Elsewhere it saves the `.wav` directly.

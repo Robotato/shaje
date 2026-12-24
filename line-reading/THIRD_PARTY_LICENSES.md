@@ -28,6 +28,8 @@ SOFTWARE.
 
 ## klatt-syn
 
+Modified: see `patches/`.
+
 MIT License
 
 Copyright (c) 2019 Christian d'Heureuse, chdh@inventec.ch

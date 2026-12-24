@@ -5,6 +5,7 @@
 // change it mid-word. Consonant noise is too intricate to redo live, so it is rendered ahead of time.
 import { Generator } from 'klatt-syn';
 import { compileMultilingualUtterance, synthesizeFromPlan } from 'klatt-lf-synth';
+import { randomFromText } from './random.js';
 export { Generator };
 export { encodeWav, zipOne } from './wav.js';
 
@@ -14,6 +15,18 @@ export const tractScale = size => SMALLEST * Math.pow(LARGEST / SMALLEST, size);
 export const NOISE_SIZES = [0, 0.5, 1];                    // sizes at which consonant noise is pre-rendered
 export const NOISE_RATE = 22050;
 const FRAME_SECONDS = 0.01, SPEED = 0.85, NASAL_POLE_HZ = 270;
+
+// A voice whose noise and pitch flutter depend only on the node ID, so a line renders the same every time.
+// Make a new one at the start of every render, including each pass of a loop: besides its random numbers, a
+// Generator carries filter and timing state over from what it last played.
+export function createVoice(nodeId, sampleRate) {
+  const random = randomFromText(nodeId);
+  let wasUsed = false;
+  const voice = new Generator({ sampleRate, glottalSourceType: 1, random: () => { wasUsed = true; return random(); } });
+  // The constructor draws one number for flutter. An unpatched klatt-syn ignores ours and silently uses Math.random.
+  if (!wasUsed) throw new Error('klatt-syn is not patched, so renders would not be repeatable. Run: npx patch-package');
+  return voice;
+}
 
 // One 10 ms control frame -> synth parameters. This is where the sliders override the text's own values.
 // track = [f0 (per mille), voicing %, F1, F2, F3, F4, nasality %, nasal zero Hz, aspiration %, laterality %]

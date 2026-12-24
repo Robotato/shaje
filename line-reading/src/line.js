@@ -1,7 +1,7 @@
 // Line editor engine: text -> editable words and syllables -> performance the live synth can play.
 import { compileMultilingualUtterance, synthesizeFromPlan } from 'klatt-lf-synth';
-import { Generator, frameParams, framesFromPlan, scaleConsonant, closureGain, tractScale, readNoise, readGate, NOISE_SIZES, NOISE_RATE } from './voice.js';
-export { Generator, frameParams, readNoise, readGate };
+import { Generator, createVoice, frameParams, framesFromPlan, scaleConsonant, closureGain, tractScale, readNoise, readGate, NOISE_SIZES, NOISE_RATE } from './voice.js';
+export { Generator, createVoice, frameParams, readNoise, readGate };
 export { encodeWav, zipOne } from './wav.js';
 
 export const VOWELS = ['AA', 'AE', 'AH', 'AO', 'AW', 'AX', 'AXR', 'AY', 'EH', 'ER', 'EY', 'IH', 'IY', 'OW', 'OY', 'UH', 'UW'];

@@ -5,11 +5,18 @@
   "description": "A voice line editor for a retro Klatt-style robot voice.",
   "type": "module",
   "scripts": {
+    "postinstall": "patch-package",
     "build": "node scripts/build.mjs",
     "test": "node --test tests/line.test.mjs",
     "calibrate": "node scripts/calibrate-loudness.mjs",
     "tracks": "node scripts/make-preset-tracks.mjs"
   },
-  "dependencies": { "klatt-lf-synth": "0.7.3", "klatt-syn": "1.0.9" },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "dependencies": {
+    "klatt-lf-synth": "0.7.3",
+    "klatt-syn": "1.0.9"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "patch-package": "8.0.1"
+  }
 }
