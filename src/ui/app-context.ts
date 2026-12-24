@@ -29,8 +29,21 @@ export function usePlayerStatus(): PlayerStatus {
 /** Changes one node. Calls that share a gesture name count as one step to undo. */
 export type ChangeNode = (change: (node: LineNode) => LineNode, gesture?: string) => void;
 
-export function useNode(id: NodeId): { node: LineNode; change: ChangeNode; endGesture: () => void } {
+interface NodeAccess {
+  node: LineNode;
+  change: ChangeNode;
+  endGesture(): void;
+  /** Takes back everything since the gesture began. */
+  cancelGesture(): void;
+}
+
+export function useNode(id: NodeId): NodeAccess {
   const { store } = useServices();
   const node = useProject().nodes[id];
-  return { node, change: (change, gesture) => store.change(project => changeNode(project, id, change), gesture), endGesture: store.endGesture };
+  return {
+    node,
+    change: (change, gesture) => store.change(project => changeNode(project, id, change), gesture),
+    endGesture: store.endGesture,
+    cancelGesture: store.cancelGesture,
+  };
 }

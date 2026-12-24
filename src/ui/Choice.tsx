@@ -1,8 +1,8 @@
 interface ChoiceProps<Value> {
   label: string;
   options: readonly (readonly [value: Value, name: string])[];
-  value: Value;
-  onChange(value: Value): void;
+  value: NoInfer<Value>;
+  onChange(value: NoInfer<Value>): void;
 }
 
 /** A row of buttons, one of them pressed. */

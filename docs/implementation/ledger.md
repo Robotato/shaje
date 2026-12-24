@@ -23,7 +23,7 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 | 3. Utterance and project format | Done |
 | 4. A page that speaks | Done. Owner tried it, including on a phone |
 | 5. Syllable row | Built. Owner to try |
-| 6. Curve window | Not started |
+| 6. Curve window | Built. Owner to judge how drawing feels |
 | 7. Silences | Not started |
 | 8. Text editing with preview | Not started |
 | 9. Finish | Not started |
@@ -42,9 +42,18 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 | The page and the worker each load the text engine | Reading a line takes a few milliseconds, so the page can do it at once and always has up-to-date timing. Only the slow part, consonant noise, waits for the worker |
 | The selected syllable is remembered as a place in the line, not by its ID | It stays put when a word is retyped and gets new syllables |
 | Removing a syllable deletes its curves | Its ID is never used again, and undo restores both |
+| The curve window is an SVG, not a canvas | Its colors come from the theme file like everything else, and browser tests can inspect it. Drawing on a 5.5 second line took about 12 ms per screen update with the processor slowed 4 times |
+| A second finger within 0.3 seconds cancels what the first one did | Fingers never land together, so a pinch would otherwise leave a small edit behind |
+| Drawing stores one point per 10 ms, rounded to 0.001 | Finer than the engine can use, and keeps files readable |
 
 ## Assumed unless the owner objects
 
+- Drawing over your own earlier curve replaces that part of it. The result is still added to the engine's melody and, later, to effects.
+- Anything drawn over a silence between syllables is dropped, since curves belong to syllables.
+- Moving less than 3 pixels is a tap, which selects a syllable and never edits.
+- The gray line of resulting pitch shows only while editing pitch.
+- Arrow keys on the curve window choose a syllable and shift its curve.
+- "Follow playback" is remembered by the browser, not saved in the project.
 - Changing one syllable's sounds keeps its stress, unless a stress number is typed.
 - An added syllable is a weak "uh". It goes before any silence, so a silence after a word stays after it.
 - Removing a syllable moves the silence the user set after it to the syllable before, unless that has its own.

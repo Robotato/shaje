@@ -26,6 +26,12 @@
   /* The dot beside text that has been typed but not applied. */
   --color-unapplied: light-dark(#d3203f, #ff5470);
 
+  /* One color per curve. Checked for contrast with the panel, and for telling apart with color blindness. */
+  --curve-pitch: light-dark(#2a5fd6, #5b8def);
+  --curve-loudness: light-dark(#c2500c, #e0703a);
+  --curve-weight: light-dark(#12805c, #1fa37a);
+  --curve-size: light-dark(#a8329e, #c65bbd);
+
   /* The size and weight pad: one color per corner, always with dark ink on top. */
   --pad-small-heavy: #ff7a59;
   --pad-large-heavy: #a868c9;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { NodeId } from '../project/project.ts';
+import { CurveWindow } from './CurveWindow.tsx';
 import { LineEditor } from './LineEditor.tsx';
 import { FIRST_SYLLABLE } from './selection.ts';
 import { SyllableEditor } from './SyllableEditor.tsx';
@@ -13,6 +14,7 @@ export function NodePane({ id }: { id: NodeId }) {
       <VoicePanel id={id} />
       <LineEditor id={id} />
       <SyllableEditor id={id} selection={selection} onSelect={setSelection} />
+      <CurveWindow id={id} selection={selection} onSelect={setSelection} />
     </main>
   );
 }

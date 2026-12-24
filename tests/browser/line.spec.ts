@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { downloaded, expectReady, openFile, openShaje, setText, textBox, wavSamples } from './helpers.ts';
+import { downloaded, expectReady, openFile, openShaje, playingPitch, setText, textBox, wavSamples } from './helpers.ts';
 
 test.beforeEach(({ page }) => openShaje(page));
 
@@ -27,35 +27,10 @@ test('moving a voice slider is heard during playback', async ({ page }) => {
   await page.getByRole('slider', { name: 'Melody' }).fill('0');
   await page.getByRole('button', { name: 'Play' }).click();
   await page.waitForTimeout(1200);
-  const pitchNow = () =>
-    page.evaluate(async () => {
-      window.recorded = [];
-      await new Promise(done => setTimeout(done, 1700)); // long enough to be sure of some speech
-      const samples = window.recorded;
-      // Delay the loudest part until it matches itself. Whole numbers of cycles all match well, so take the shortest.
-      let loudest = 0;
-      let start = 0;
-      for (let i = 0; i + 4096 < samples.length; i += 2048) {
-        const energy = samples.slice(i, i + 4096).reduce((sum, x) => sum + x * x, 0);
-        if (energy > loudest) [loudest, start] = [energy, i];
-      }
-      const matches: number[] = [];
-      for (let delay = 0; delay < 600; delay++) {
-        let match = 0;
-        for (let i = 0; i < 3000; i++) match += samples[start + i] * (samples[start + i + delay] ?? 0);
-        matches.push(match);
-      }
-      const SHORTEST_PERIOD = 110; // 400 Hz, above any pitch used here
-      const best = Math.max(...matches.slice(SHORTEST_PERIOD));
-      const period = matches.findIndex(
-        (match, delay) => delay >= SHORTEST_PERIOD && match > 0.85 * best && match >= matches[delay - 1] && match >= matches[delay + 1],
-      );
-      return 44100 / period;
-    });
-  expect(Math.abs((await pitchNow()) - 175)).toBeLessThan(12);
+  expect(Math.abs((await playingPitch(page)) - 175)).toBeLessThan(12);
   await page.getByRole('slider', { name: 'Pitch' }).fill('260');
   await page.waitForTimeout(300);
-  expect(Math.abs((await pitchNow()) - 260)).toBeLessThan(15);
+  expect(Math.abs((await playingPitch(page)) - 260)).toBeLessThan(15);
 });
 
 test('the page keeps responding while consonants render', async ({ page }) => {

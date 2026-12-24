@@ -192,7 +192,8 @@ input[type='text'].sounds,
   font-size: 1.25rem;
   min-width: 6.5rem;
 }
-.loop {
+.loop,
+.check {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -440,6 +441,144 @@ input[type='text'].sounds,
 }
 .sound-list dd {
   margin: 0;
+}
+
+/* Curves. Drawn in an SVG, so all of its colors are set here and in theme.css. */
+.curve-window {
+  display: grid;
+  gap: 0.75rem;
+}
+.curve-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+/* A stripe in each curve's own color, so the buttons double as a key. */
+.curve-names button {
+  box-shadow: inset 0 -5px var(--stripe);
+}
+.curve-names button:nth-child(1) {
+  --stripe: var(--curve-pitch);
+}
+.curve-names button:nth-child(2) {
+  --stripe: var(--curve-loudness);
+}
+.curve-names button:nth-child(3) {
+  --stripe: var(--curve-weight);
+}
+.curve-names button:nth-child(4) {
+  --stripe: var(--curve-size);
+}
+.plot-frame {
+  min-width: 0;
+  overflow: hidden;
+  border: var(--border-strong);
+  background: var(--color-panel);
+}
+.plot-frame p {
+  padding: 1rem;
+}
+.curve-plot {
+  display: block;
+  touch-action: none; /* fingers edit and zoom here instead of scrolling the page */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.curve-plot:focus-visible {
+  outline-offset: -4px;
+}
+.curve-plot.mode-shift {
+  cursor: ns-resize;
+}
+.curve-plot.mode-draw {
+  cursor: crosshair;
+}
+.curve-plot text {
+  font: 0.9rem var(--font-text);
+  fill: var(--color-soft-ink);
+}
+.curve-plot .word {
+  font-weight: 700;
+  fill: var(--color-ink);
+}
+.curve-plot .phones {
+  font: 0.8rem var(--font-sounds);
+}
+.curve-plot .selected-syllable {
+  fill: var(--color-selected);
+}
+.curve-plot .out-of-range {
+  fill: var(--color-faint-line);
+  opacity: 0.5;
+}
+.curve-plot .grid,
+.curve-plot .syllable-edge {
+  stroke: var(--color-faint-line);
+}
+.curve-plot .zero,
+.curve-plot .word-edge {
+  stroke: var(--color-line);
+}
+.curve-plot .syllable-edge {
+  stroke: var(--color-line);
+  stroke-dasharray: 2 4;
+}
+.curve {
+  fill: none;
+  stroke: var(--stroke);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.curve-pitch {
+  --stroke: var(--curve-pitch);
+}
+.curve-loudness {
+  --stroke: var(--curve-loudness);
+}
+.curve-weight {
+  --stroke: var(--curve-weight);
+}
+.curve-size {
+  --stroke: var(--curve-size);
+}
+/* Curves that are not being edited. Each has its own dashes, so they do not rely on color. */
+.curve.faint {
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+.faint.curve-loudness {
+  stroke-dasharray: 8 4;
+}
+.faint.curve-weight {
+  stroke-dasharray: 2 4;
+}
+.faint.curve-size {
+  stroke-dasharray: 10 4 2 4;
+}
+.resulting-pitch {
+  fill: none;
+  stroke: var(--color-soft-ink);
+  stroke-width: 1.5;
+  opacity: 0.65;
+}
+.playhead {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+.view-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+.view-controls .scroll {
+  flex: 1 1 10rem;
+  height: 2.25rem;
+}
+.curve-readout {
+  flex: 1 1 18rem;
 }
 
 footer {

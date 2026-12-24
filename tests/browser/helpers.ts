@@ -64,3 +64,31 @@ export async function openFile(page: Page, name: string, contents: string | Buff
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Open', exact: true }).click()]);
   await chooser.setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(contents) });
 }
+
+/** The pitch, in Hz, of the loudest part of what plays over the next 1.7 seconds. Use a steady voice, and Loop. */
+export function playingPitch(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    window.recorded = [];
+    await new Promise(done => setTimeout(done, 1700)); // long enough to be sure of some speech
+    const samples = window.recorded;
+    // Delay the loudest part until it matches itself. Whole numbers of cycles all match well, so take the shortest.
+    let loudest = 0;
+    let start = 0;
+    for (let i = 0; i + 4096 < samples.length; i += 2048) {
+      const energy = samples.slice(i, i + 4096).reduce((sum, x) => sum + x * x, 0);
+      if (energy > loudest) [loudest, start] = [energy, i];
+    }
+    const matches: number[] = [];
+    for (let delay = 0; delay < 600; delay++) {
+      let match = 0;
+      for (let i = 0; i < 3000; i++) match += samples[start + i] * (samples[start + i + delay] ?? 0);
+      matches.push(match);
+    }
+    const SHORTEST_PERIOD = 110; // 400 Hz, above any pitch used here
+    const best = Math.max(...matches.slice(SHORTEST_PERIOD));
+    const period = matches.findIndex(
+      (match, delay) => delay >= SHORTEST_PERIOD && match > 0.85 * best && match >= matches[delay - 1] && match >= matches[delay + 1],
+    );
+    return 44100 / period;
+  });
+}

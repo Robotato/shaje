@@ -25,3 +25,20 @@ export function findSelected(words: readonly Word[], selection: Selection): Sele
   const syllable = Math.max(0, Math.min(selection.syllable, (wordHere?.syllables.length ?? 0) - 1));
   return { word, syllable, wordHere, syllableHere: wordHere?.syllables[syllable] };
 }
+
+/** The selected syllable's place among all those spoken, or -1 if the selected word is not spoken. */
+export function spokenIndexOf(words: readonly Word[], { word, syllable, syllableHere }: Selected): number {
+  if (!syllableHere) return -1;
+  return words.slice(0, word).reduce((count, { syllables }) => count + syllables.length, 0) + syllable;
+}
+
+/** The reverse: where the nth spoken syllable is. */
+export function selectionOf(words: readonly Word[], spokenIndex: number): Selection {
+  let syllable = spokenIndex;
+  const word = words.findIndex(({ syllables }) => {
+    if (syllable < syllables.length) return true;
+    syllable -= syllables.length;
+    return false;
+  });
+  return { word, syllable };
+}

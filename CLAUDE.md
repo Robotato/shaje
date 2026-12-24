@@ -54,6 +54,8 @@ LineNode → utteranceOf → speechOf → frames ──────────�
 - **What an edit costs.** Voice settings and curves are heard immediately. Anything that changes the syllables, lengths, silences or speed goes back through `speechOf` and the noise worker. `Player.prepare` tells the two apart by comparing object identity, so never modify a node or its words in place.
 - **`Utterance`** is what effects receive and return. Curves are keyed by syllable ID, and offsets add up. Limits are applied only in `frameParameters`.
 - **`Project`** in memory and on disk have the same shape. `project-file.ts` checks every field on opening, so a new field must be added there too.
+- **Editing rules live in `src/project/edit-*.ts`**, as plain functions that take a line or its curves and return new ones. Components only call them.
+- **A drag is a gesture:** pass `change` a gesture name, then call `endGesture`, or `cancelGesture` to leave no trace. `use-curve-gestures.ts` decides which touches edit and which move the view.
 - **`setByUser`** separates the user's choices from the engine's reading. Set it whenever the user changes stress, pronunciation or an ending.
 - Only `text-engine.ts` talks to klatt-lf-synth, and the AudioWorklet must never import it, because it needs WebAssembly.
 
