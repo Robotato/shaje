@@ -14,12 +14,24 @@ export async function openShaje(page: Page): Promise<void> {
     delete window.showOpenFilePicker;
     delete window.showSaveFilePicker;
     window.recorded = [];
-    const connect = AudioWorkletNode.prototype.connect as (target: AudioNode) => AudioNode;
+    // Records on the audio thread. A recorder on the page's own thread drops sound whenever the page is busy.
+    const recorderCode = `registerProcessor('test-recorder', class extends AudioWorkletProcessor {
+      process([input]) {
+        if (input[0]) this.port.postMessage(input[0].slice());
+        return true;
+      }
+    })`;
+    const recorderUrl = URL.createObjectURL(new Blob([recorderCode], { type: 'text/javascript' }));
+    const { addModule } = AudioWorklet.prototype;
+    AudioWorklet.prototype.addModule = async function (url) {
+      await addModule.call(this, recorderUrl);
+      await addModule.call(this, url);
+    };
+    const connect = AudioNode.prototype.connect as (target: AudioNode) => AudioNode;
     AudioWorkletNode.prototype.connect = function (this: AudioWorkletNode, target: AudioNode) {
-      const recorder = this.context.createScriptProcessor(4096, 1, 1);
-      recorder.onaudioprocess = event => window.recorded.push(...event.inputBuffer.getChannelData(0));
+      const recorder = new AudioWorkletNode(this.context, 'test-recorder', { numberOfOutputs: 0 });
+      recorder.port.onmessage = ({ data }) => window.recorded.push(...data);
       connect.call(this, recorder);
-      recorder.connect(this.context.destination);
       return connect.call(this, target);
     } as typeof AudioWorkletNode.prototype.connect;
   });

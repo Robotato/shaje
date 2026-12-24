@@ -8,7 +8,7 @@ test('what plays is exactly what is exported', async ({ page }) => {
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible({ timeout: 10_000 });
-  await page.waitForTimeout(300); // the recorder works in blocks, so let the last one arrive
+  await page.waitForTimeout(300); // let the last of the recording arrive
   const played = (await page.evaluate(() => window.recorded)).map(sample => Math.round(Math.max(-1, Math.min(1, sample)) * 32767));
   const { bytes, name } = await downloaded(page, 'Download WAV');
   const exported = wavSamples(bytes);

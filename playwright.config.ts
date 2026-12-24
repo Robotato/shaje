@@ -13,5 +13,5 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: { command: `npm run build && npm run preview -- --port ${PORT} --strictPort`, port: PORT, reuseExistingServer: !process.env.CI },
+  webServer: { command: `npm run build && npx vite preview --bypass-lock --port ${PORT} --strictPort`, port: PORT, reuseExistingServer: !process.env.CI },
 });
