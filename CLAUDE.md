@@ -6,9 +6,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Shaje is a planned browser-based text-to-speech performance editor for game dialogue. **Shaje itself has not been started.** The only code is `line-reading/`, the working prototype it will be built from.
 
-- `line-reading/docs/design-brief.md` is the specification. Read the relevant section before designing or building anything. Items marked **[Proposed]** are not approved: ask the owner before building on them. Everything else is decided.
+- `docs/design/design-brief.md` is the specification. Read the relevant section before designing or building anything. Items marked **[Proposed]** are not approved.
+- `docs/design/` also holds open design questions. `docs/implementation/ledger.md` tracks progress and technical choices. Add files to either folder as needed.
 - The brief's "Build order" has five stages, each usable before the next begins. "Checks that matter most" lists the behavior to test for.
 - `line-reading/README.md` explains how text becomes sound and lists known traps.
+
+## Working agreements
+
+- **Ask the owner before making a design decision**: anything that changes what users see, hear or save. Record the answer in the brief. Purely technical choices are yours; record them in the ledger.
+- Keep the ledger current in the same commit as the work it describes.
+- Push directly to `main` and keep it up to date.
+- Shaje goes at the repository root, in TypeScript and React. Leave `line-reading/` as a reference.
 
 ## Commands
 

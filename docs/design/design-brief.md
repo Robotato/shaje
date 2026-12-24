@@ -14,11 +14,11 @@ It runs in the browser, on desktop and phones. The main target is Godot, but not
 
 - **Icon:** the letter ϣ. **[Proposed]** Draw it as an SVG, since many fonts lack Coptic letters.
 - **Style:** 8-bit meets a long-buried Coptic library of Gnostic texts.
-- **Keep it simple.** The look must never slow down building or testing. **[Proposed]** Keep all colors, fonts and borders in one theme file, so the style can change without touching the features.
+- **Keep it simple.** The look must never slow down building or testing. Keep all colors, fonts and borders in one theme file, so the style can change without touching the features.
 
 ## Starting point
 
-Build on the `line-reading` project. Keep its engine code (`src/`), its tests, and every feature of the Line Reading page, including the fullness label, follow-playback toggle, undo and pronunciation checks. Its README explains how text becomes sound and lists known traps. The XY pad comes from its other page, Size and Weight.
+Build on the `line-reading` project, in the folder of that name. Shaje itself lives at the repository root, and `line-reading` stays as a reference. Keep its engine code (`src/`), its tests, and every feature of the Line Reading page, including the fullness label, follow-playback toggle, undo and pronunciation checks. Its README explains how text becomes sound and lists known traps. The XY pad comes from its other page, Size and Weight.
 
 Replace three things:
 
@@ -108,10 +108,12 @@ A general **sound pattern** effect, where users write their own rules, comes lat
 
 Each effect is one self-contained JavaScript module that can be moved between projects and shared. Built-in effects use exactly the same interface, with no private shortcuts.
 
-**[Proposed]** An effect module:
+An effect module has one function that takes an Utterance and settings and returns a new Utterance. It never modifies the Utterance it was given.
 
-- Exports an ID, a version, a name, its controls, and one function that takes an Utterance and settings and returns a new Utterance
-- Does not touch the page, the network or storage, and never modifies the Utterance it was given
+**[Proposed]** It also:
+
+- Exports an ID, a version, a name and its controls
+- Does not touch the page, the network or storage
 - Gives the same output for the same input. Any randomness uses a seed supplied by the app, so exports are repeatable.
 
 **[Proposed]** Loading other people's effect code comes after the first release, and must ask the user to trust it first. Presets and racks are plain data and are safe to share. A file that uses a missing effect still opens: keep the effect and its settings, bypass it, and show a warning.
