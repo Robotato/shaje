@@ -1,0 +1,90 @@
+diff --git a/node_modules/klatt-syn/dist/Klatt.d.ts b/node_modules/klatt-syn/dist/Klatt.d.ts
+index c690551..3c516d8 100644
+--- a/node_modules/klatt-syn/dist/Klatt.d.ts
++++ b/node_modules/klatt-syn/dist/Klatt.d.ts
+@@ -9,6 +9,8 @@ export declare const maxOralFormants = 6;
+ export interface MainParms {
+     sampleRate: number;
+     glottalSourceType: GlottalSourceType;
++    /** Returns numbers from 0 up to 1, like Math.random, which is the default. */
++    random?: () => number;
+ }
+ export interface FrameParms {
+     duration: number;
+@@ -41,6 +43,7 @@ export interface FrameParms {
+ }
+ export declare class Generator {
+     private mParms;
++    private random;
+     private fParms;
+     private newFParms;
+     private fState;
+diff --git a/node_modules/klatt-syn/dist/Klatt.js b/node_modules/klatt-syn/dist/Klatt.js
+index 92c1eee..f9b3218 100644
+--- a/node_modules/klatt-syn/dist/Klatt.js
++++ b/node_modules/klatt-syn/dist/Klatt.js
+@@ -189,11 +189,12 @@ class DifferencingFilter {
+         return y;
+     }
+ }
+-function getWhiteNoise() {
+-    return Math.random() * 2 - 1;
++function getWhiteNoise(random) {
++    return random() * 2 - 1;
+ }
+ class LpNoiseSource {
+-    constructor(sampleRate) {
++    constructor(sampleRate, random) {
++        this.random = random;
+         const oldB = 0.75;
+         const oldSampleRate = 10000;
+         const f = 1000;
+@@ -203,7 +204,7 @@ class LpNoiseSource {
+         this.lpFilter.set(f, g, extraGain);
+     }
+     getNext() {
+-        const x = getWhiteNoise();
++        const x = getWhiteNoise(this.random);
+         return this.lpFilter.step(x);
+     }
+ }
+@@ -277,16 +278,17 @@ export const maxOralFormants = 6;
+ export class Generator {
+     constructor(mParms) {
+         this.mParms = mParms;
++        this.random = mParms.random ?? Math.random;
+         this.fState = {};
+         this.absPosition = 0;
+         this.tiltFilter = new LpFilter1(mParms.sampleRate);
+-        this.flutterTimeOffset = Math.random() * 1000;
++        this.flutterTimeOffset = this.random() * 1000;
+         this.outputLpFilter = new Resonator(mParms.sampleRate);
+         this.outputLpFilter.set(0, mParms.sampleRate / 2);
+         this.initGlottalSource();
+-        this.aspirationSourceCasc = new LpNoiseSource(mParms.sampleRate);
+-        this.aspirationSourcePar = new LpNoiseSource(mParms.sampleRate);
+-        this.fricationSourcePar = new LpNoiseSource(mParms.sampleRate);
++        this.aspirationSourceCasc = new LpNoiseSource(mParms.sampleRate, this.random);
++        this.aspirationSourcePar = new LpNoiseSource(mParms.sampleRate, this.random);
++        this.fricationSourcePar = new LpNoiseSource(mParms.sampleRate, this.random);
+         this.nasalFormantCasc = new Resonator(mParms.sampleRate);
+         this.nasalAntiformantCasc = new AntiResonator(mParms.sampleRate);
+         this.oralFormantCasc = Array(maxOralFormants);
+@@ -324,7 +326,7 @@ export class Generator {
+         let voice = this.glottalSource();
+         voice = this.tiltFilter.step(voice);
+         if (pState.positionInPeriod < pState.openPhaseLength) {
+-            voice += getWhiteNoise() * fState.breathinessLin;
++            voice += getWhiteNoise(this.random) * fState.breathinessLin;
+         }
+         const cascadeOut = fParms.cascadeEnabled ? this.computeCascadeBranch(voice) : 0;
+         const parallelOut = fParms.parallelEnabled ? this.computeParallelBranch(voice) : 0;
+@@ -425,7 +427,7 @@ export class Generator {
+                 break;
+             }
+             case 2: {
+-                this.glottalSource = getWhiteNoise;
++                this.glottalSource = () => getWhiteNoise(this.random);
+                 break;
+             }
+             default: {

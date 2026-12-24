@@ -6,13 +6,27 @@ Where the build stands, and the technical choices made along the way. What Shaje
 
 | Stage | Status |
 |---|---|
-| 1. One node | Planned, not started: [stage-1-plan.md](stage-1-plan.md) |
+| 1. One node | In progress: see below, and the [plan](stage-1-plan.md) |
 | 2. Effects | Not started |
 | 3. Profiles | Not started |
 | 4. The graph | Not started |
 | 5. Export | Not started |
 
 Done before stage 1: voices are repeatable, seeded from the node ID (`createVoice` in `line-reading/src/voice.js`).
+
+### Stage 1 steps
+
+| Step | Status |
+|---|---|
+| 1. Foundations | Built. Owner to confirm the published page loads |
+| 2. Engine | Built. Owner to compare the limiters by ear |
+| 3. Utterance and project format | Not started |
+| 4. A page that speaks | Not started |
+| 5. Syllable row | Not started |
+| 6. Curve window | Not started |
+| 7. Silences | Not started |
+| 8. Text editing with preview | Not started |
+| 9. Finish | Not started |
 
 ## Technical choices
 
@@ -23,6 +37,8 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 | React for the interface | The most widely known option, so the easiest to fork. The interface has too much linked state for hand-written page updates |
 | The engine never imports React or touches the page | It can run in a worker and in tests, and the interface can be replaced without changing any sound |
 | Vite to build, Vitest and Playwright to test | The usual companions to the above. Playwright covers the interface in a real browser |
+| The text engine's separate WebAssembly file, not the version with it built in | The page and the worker share one download instead of loading 3.6 MB each |
+| Our limiter follows the browser's compression curve, with simpler timing | Measured against Chromium on five varied lines, the difference is 31 to 51 dB below the signal. Like the browser's, it does not stop a line shouted at +9 dB from clipping |
 
 ## Assumed unless the owner objects
 

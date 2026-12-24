@@ -1,0 +1,16 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = 4317;
+
+// Tests run against the built site, because workers and the AudioWorklet load differently in development.
+export default defineConfig({
+  testDir: 'tests/browser',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  use: { baseURL: `http://localhost:${PORT}`, trace: process.env.CI ? 'retain-on-failure' : 'off' },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'phone', use: { ...devices['Pixel 7'] } },
+  ],
+  webServer: { command: `npm run build && npm run preview -- --port ${PORT} --strictPort`, port: PORT, reuseExistingServer: !process.env.CI },
+});
