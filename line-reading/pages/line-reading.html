@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Line Reading: direct a robot voice</title>
+<meta name="claude:search" content="A voice line editor for a retro robot voice. Type an English sentence, then click any syllable to change its stress, length, pitch, loudness and weight, fix pronunciations in ARPAbet, set pauses, and move size, weight, pitch and melody sliders live. The line is drawn as a ribbon showing melody and weight. Saves the result as a WAV file. A text to speech prosody editor, similar to a vocal synth piano roll.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{--ground:#dfe3ec;--well:#eef0f6;--ink:#1d1836;--soft:#4d4869;--line:#a9aec4;--rule:#cfd4e2;--key:#1d1836;--keytext:#ffffff;--picked:#c8cde0;--focus:#5b2bd6;--warn:#9c1f3b;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--ground:#1b1730;--well:#120f22;--ink:#eeecfa;--soft:#b9b3d6;--line:#4b4570;--rule:#2b2648;--key:#eeecfa;--keytext:#1b1730;--picked:#3a3460;--focus:#b9a2ff;--warn:#ff9db0}}
+:root[data-theme="dark"]{color-scheme:dark;--ground:#1b1730;--well:#120f22;--ink:#eeecfa;--soft:#b9b3d6;--line:#4b4570;--rule:#2b2648;--key:#eeecfa;--keytext:#1b1730;--picked:#3a3460;--focus:#b9a2ff;--warn:#ff9db0}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:1.0625rem/1.5 "Atkinson Hyperlegible",Verdana,sans-serif}
+main{max-width:70rem;margin:0 auto;padding:1.5rem 1.25rem 2.5rem;display:grid;gap:1.5rem}
+main>*{min-width:0}
+h1,h2,.play{font-family:"Pixelify Sans","Courier New",monospace;line-height:1.1;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.8rem)} h2{font-size:1.5rem;overflow-wrap:anywhere}
+p{margin:0}
+button,select,input[type=text]{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:0;padding:.5rem .8rem;min-width:0}
+button{border-color:var(--ink);font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+select{background:var(--ground);cursor:pointer}
+.type{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+.type label{grid-column:1/-1;font-weight:700}
+.note{color:var(--soft);min-height:1.5em}
+.note.bad{color:var(--warn)}
+.type .note{grid-column:1/-1}
+.score{overflow-x:auto;background:var(--well);border:3px solid var(--ink);overscroll-behavior-x:contain}
+.track{position:relative;height:19rem;min-width:100%}
+.track canvas{position:absolute;left:0;top:0;touch-action:pan-x;cursor:ns-resize}
+.word,.syl{position:absolute;padding:0;overflow:hidden;white-space:nowrap}
+.word{top:12.4rem;height:2.2rem;border:0;border-bottom:2px solid var(--line);font-weight:700;text-align:left;padding:0 .3rem;text-overflow:ellipsis}
+.syl{top:15rem;height:3.2rem;border:2px solid var(--line);font-weight:400;font-size:.88rem;line-height:1.2;white-space:normal}
+.syl.s1{border-color:var(--ink);font-weight:700;border-width:3px}
+.syl[aria-pressed=true]{background:var(--key);color:var(--keytext);border-color:var(--key)}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.play{font-size:1.35rem;font-weight:700;padding:.8rem 1.6rem;border:0;background:var(--key);color:var(--keytext);min-width:9rem}
+.check{display:flex;gap:.45rem;align-items:center;cursor:pointer}
+.check input{width:1.2rem;height:1.2rem;accent-color:var(--ink)}
+.bar .note{flex:1 1 14rem}
+.panels{display:grid;gap:2rem 3rem}
+.panel{display:grid;gap:1.1rem;align-content:start;min-width:0}
+.dial label{display:flex;justify-content:space-between;font-weight:700}
+.dial output{font-weight:400;color:var(--soft)}
+input[type=range]{width:100%;height:2rem;margin:0;accent-color:var(--ink);cursor:pointer}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:700;padding:0;margin-bottom:.35rem}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.seg label{position:relative;border:2px solid var(--line);padding:.4rem .8rem;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--picked);border-color:var(--ink)}
+.wordtools{display:grid;gap:.9rem;border-top:2px solid var(--line);padding-top:1.1rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem .5rem}
+.row label,.row .note{grid-column:1/-1}.row label{font-weight:700}
+.pausepick{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center}.pausepick label{font-weight:700}
+summary{cursor:pointer;font-weight:700}
+.fullness{color:var(--soft)}.fullness strong{color:var(--ink)}
+.sounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.2rem,1fr));gap:.1rem .8rem;margin-top:.5rem;font-size:.95rem}
+.sounds b{display:inline-block;min-width:2.7rem}
+:focus-visible,.seg label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.syl:focus-visible,.word:focus-visible{outline-offset:-3px}
+footer{color:var(--soft);font-size:.95rem;max-width:68ch}
+footer a{color:inherit}
+@media(min-width:54rem){.panels{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Line reading</h1>
+<div class="type"><label for="text">The line</label><input id="text" type="text" maxlength="120" autocomplete="off"><button id="read" type="button">Read it</button><p class="note" id="textNote" role="status"></p></div>
+<div class="score" id="score"><div class="track" id="track"><canvas id="cv" aria-hidden="true"></canvas></div></div>
+<div class="bar">
+  <button class="play" id="play" type="button" disabled>Play</button>
+  <label class="check"><input type="checkbox" id="loop">Loop</label>
+  <label class="check"><input type="checkbox" id="follow" checked>Follow playback</label>
+  <button id="undo" type="button" disabled>Undo</button>
+  <button id="wav" type="button" disabled>Download as WAV</button>
+  <p class="note" id="status" role="status"></p>
+</div>
+<div class="panels">
+  <section class="panel" id="sylPanel" aria-labelledby="sylName">
+    <h2 id="sylName">Syllable</h2>
+    <fieldset><legend>Stress</legend><div class="seg" id="stress"></div></fieldset>
+    <button id="only" type="button">Make this the only emphasis in the line</button>
+    <div id="sylDials" class="panel"></div>
+    <p class="fullness" id="sylFull"></p>
+    <button id="reset" type="button">Reset this syllable’s sliders</button>
+    <div class="wordtools">
+      <div class="row"><label for="pron" id="pronLabel">Pronunciation</label><input id="pron" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="setPron" type="button">Use it</button><p class="note" id="pronNote" role="status"></p></div>
+      <div class="pausepick"><label for="pause">After this word</label><select id="pause"><option value="">No pause</option><option value=",">Short pause</option><option value=".">Long pause, falling</option><option value="?">Long pause, rising</option></select></div>
+      <details><summary>Sounds you can type</summary><div class="sounds" id="sounds"></div><p class="note">Put 1 after a vowel for strong stress, 2 for medium, 0 for weak.</p></details>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="voiceName"><h2 id="voiceName">Whole voice</h2><p class="fullness" id="voiceFull"></p><div id="lineDials" class="panel"></div></section>
+</div>
+<footer>The ribbon is the melody: higher is higher pitch, and thicker is heavier. Grey ticks are hisses and pops. Drag the ribbon up or down to change a syllable’s pitch. The full, overfull and underfull boundaries are a guess, so trust your ears over the label. Sound comes from <a href="https://github.com/chdh/klatt-syn">klatt-syn</a> by Christian d’Heureuse and <a href="https://github.com/KasumiKitsune/klatt-lf-synth">klatt-lf-synth</a>. Both are MIT licensed.</footer>
+</main>
+<script>
+/* klatt-syn, dsp-collection (c) Christian d'Heureuse, MIT License. klatt-lf-synth (c) 2026 contributors, MIT License. */
+/*BUNDLE*/
+</script>
+<script>
+// Loudness correction measured per [weight][size], so size and weight change timbre more than volume.
+const LOUDNESS_DB = /*LOUDNESS*/;
+const FRAME_SECONDS = 0.01, DRAFT_KEY = 'line-reading-draft';
+const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const signed = (v, digits, unit) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(digits) + ' ' + unit;
+
+// ---- State: everything needed to rebuild the line ----
+let state = { text: 'I never said she stole my money.', words: [], voice: { size: 0.4, weight: 0.45, pitch: 175, melody: 1, speed: 0.85 } };
+let selected = 0;            // index into the flat syllable list
+let base = null;             // engine's own reading, before handles
+let line = null;             // what is playing: { times, frames, curves, noise, gate, duration }
+const history = [];
+const syllables = () => state.words.flatMap(w => w.syllables);
+const wordAt = i => { let n = 0; for (const w of state.words) { if (i < n + w.syllables.length) return w; n += w.syllables.length; } return state.words[0]; };
+const snapshot = () => JSON.stringify(state);
+function remember(before) { history.push(before); if (history.length > 60) history.shift(); $('undo').disabled = false; }
+function saveDraft() { try { localStorage.setItem(DRAFT_KEY, snapshot()); } catch (e) { /* storage may be off */ } }
+
+// ---- Building ----
+const nextPaint = () => new Promise(done => setTimeout(done, 15));
+let buildId = 0, building = false;
+const layout = () => {       // quick: timing and handle curves, no sound rendering
+  const sylls = syllables(), stretched = LineVoice.stretchLine(base, sylls), frames = LineVoice.framesOf(stretched.plan);
+  return { plan: stretched.plan, times: stretched.times, frames, curves: LineVoice.handleCurves(stretched.times, sylls, frames.length), consonants: stretched.plan.consonants, duration: frames.length * FRAME_SECONDS, noise: [], gate: null };
+};
+// recompose: the engine rethinks rhythm and melody (stress, sounds, pauses, speed). Otherwise only lengths changed.
+async function rebuild(recompose) {
+  const id = ++buildId, resume = playing;
+  building = true; mute(true); $('status').textContent = 'Updating the voice…'; setReady(false);
+  try {
+    await nextPaint(); if (id !== buildId) return false;
+    if (recompose || !base) base = LineVoice.composeLine(state.words, state.voice.speed);
+    const next = layout(); line = next; selected = clamp(selected, 0, next.times.length - 1); drawAll();
+    const sound = await LineVoice.renderNoise(next.plan, nextPaint);
+    if (id !== buildId) return false;
+    Object.assign(next, sound); saveDraft(); $('status').textContent = '';
+  } catch (err) { if (id === buildId) { $('status').textContent = explain(err); base = line = null; } console.warn(err); if (id === buildId) { building = false; stop(); } return false; }
+  building = false; position = 0; setReady(true); if (resume && playing) mute(false);
+  return true;
+}
+const explain = err => typeof WebAssembly === 'undefined' || /WebAssembly|wasm|unsafe-eval|Content Security/i.test(String(err && err.message || err)) ? 'This browser or page blocks the speech engine. Try downloading the page and opening it directly.' : 'The voice could not say that. Undo, or try different words.';
+function setReady(ok) { for (const id of ['play', 'wav']) $(id).disabled = !ok; }
+
+// ---- Live playback ----
+let audio = null, playing = false, position = 0;          // position in seconds
+const live = { size: 0.4, weight: 0.45, pitch: 175, melody: 1 };
+function loudnessDb(size, weight) {
+  const w = weight * 4, s = size * 4, w0 = Math.min(3, Math.floor(w)), s0 = Math.min(3, Math.floor(s)), a = w - w0, b = s - s0, g = LOUDNESS_DB;
+  return (1 - a) * ((1 - b) * g[w0][s0] + b * g[w0][s0 + 1]) + a * ((1 - b) * g[w0 + 1][s0] + b * g[w0 + 1][s0 + 1]);
+}
+// Combine one frame of the reading with its syllable's handles and the whole-voice sliders.
+function paramsAt(l, f, v) {
+  const frame = l.frames[f].slice(), weight = clamp(v.weight + l.curves.weight[f], 0, 1);
+  frame[0] = 1000 * Math.pow(frame[0] / 1000, v.melody);
+  return LineVoice.frameParams(frame, { size: v.size, weight, pitch: v.pitch * Math.pow(2, l.curves.pitch[f] / 12) }, loudnessDb(v.size, weight) + l.curves.loudness[f]);
+}
+const noiseAt = (l, seconds, size) => LineVoice.readNoise(l, seconds, size) * Math.pow(10, l.curves.loudness[Math.min(l.frames.length - 1, Math.floor(seconds / FRAME_SECONDS))] / 20);
+function connectOutput(ctx, source, destination) {        // shared with WAV rendering, so files match what you hear
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000;   // narrow, early-hardware bandwidth for the voice only
+  const split = ctx.createChannelSplitter(2), limit = ctx.createDynamicsCompressor(); limit.threshold.value = -8;
+  source.connect(split); split.connect(lp, 0); lp.connect(limit); split.connect(limit, 1); limit.connect(destination);
+}
+function startAudio() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(), rate = ctx.sampleRate, frameLen = Math.round(rate * FRAME_SECONDS);
+  const synth = new LineVoice.Generator({ sampleRate: rate, glottalSourceType: 1 });
+  const node = ctx.createScriptProcessor(1024, 0, 2), master = ctx.createGain(); master.gain.value = 0;
+  const chunk = new Float64Array(frameLen); let read = frameLen, frame = -1, rest = 0;
+  node.onaudioprocess = e => {
+    const voiced = e.outputBuffer.getChannelData(0), hiss = e.outputBuffer.getChannelData(1), l = line;
+    if (!playing || building || !l || !l.gate) { voiced.fill(0); hiss.fill(0); read = frameLen; frame = -1; rest = 0; return; }
+    if (position === 0) { frame = -1; read = frameLen; }
+    for (let i = 0; i < voiced.length; i++) {
+      if (rest > 0) { rest--; voiced[i] = hiss[i] = 0; continue; }
+      if (read >= frameLen) {
+        for (const k in live) live[k] += (state.voice[k] - live[k]) * 0.35;
+        frame++; read = 0;
+        if (frame >= l.frames.length) {
+          frame = -1; read = frameLen; position = 0; voiced[i] = hiss[i] = 0;
+          if ($('loop').checked) { rest = Math.round(rate * 0.35); continue; }
+          voiced.fill(0, i); hiss.fill(0, i); setTimeout(stop, 60); playing = false; return;
+        }
+        synth.generateFrame(paramsAt(l, frame, live), chunk);
+      }
+      position = (frame * frameLen + read) / rate;
+      voiced[i] = chunk[read++] * LineVoice.readGate(l, position);
+      hiss[i] = noiseAt(l, position, live.size);
+    }
+  };
+  connectOutput(ctx, node, master); master.connect(ctx.destination);
+  return { ctx, node, master };
+}
+function mute(on) { if (audio) audio.master.gain.setTargetAtTime(on ? 0 : 1, audio.ctx.currentTime, 0.008); }
+async function play() {
+  if (!audio) audio = startAudio();
+  position = 0; playing = true; $('play').textContent = 'Stop'; await audio.ctx.resume(); mute(false); animate();
+}
+function stop() { playing = false; mute(true); $('play').textContent = 'Play'; position = 0; drawRibbon(); }
+$('play').onclick = () => playing ? stop() : play();
+
+// ---- The ribbon and syllable tiles ----
+const cv = $('cv'), g = cv.getContext('2d'), CANVAS_H = 190;
+const CORNERS = { smallHeavy: [255, 122, 89], largeHeavy: [168, 104, 201], smallLight: [120, 160, 255], largeLight: [80, 190, 175] };
+const mixColor = (s, w) => 'rgb(' + [0, 1, 2].map(i => Math.round(w * ((1 - s) * CORNERS.smallHeavy[i] + s * CORNERS.largeHeavy[i]) + (1 - w) * ((1 - s) * CORNERS.smallLight[i] + s * CORNERS.largeLight[i]))).join() + ')';
+let spans = [], trackWidth = 0;   // spans: pieces of time and where they sit on screen
+function placeSpans() {
+  spans = []; let x = 12, t = 0;
+  const add = (end, width, syl) => { spans.push({ t0: t, t1: end, x0: x, x1: x + width, syl }); x += width; t = end; };
+  line.times.forEach((s, i) => { if (s.start - t > 0.001) add(s.start, Math.max(6, (s.start - t) * 150), -1); add(s.end, Math.max(62, (s.end - s.start) * 260), i); });
+  if (line.duration > t) add(line.duration, 14, -1);
+  const room = $('score').clientWidth - 24, used = x - 12;
+  if (used < room) for (const s of spans) { s.x0 = 12 + (s.x0 - 12) * room / used; s.x1 = 12 + (s.x1 - 12) * room / used; }
+  trackWidth = Math.max(room, used) + 24;
+}
+const xAt = t => { const s = spans.find(p => t < p.t1) || spans[spans.length - 1]; return s.x0 + clamp((t - s.t0) / ((s.t1 - s.t0) || 1), 0, 1) * (s.x1 - s.x0); };
+const yAt = semis => clamp(CANVAS_H * 0.55 - semis * 5.2, 16, CANVAS_H - 34);
+function drawTiles() {
+  const track = $('track'); track.style.width = trackWidth + 'px';
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+  track.querySelectorAll('button').forEach(b => b.remove());
+  let i = 0;
+  state.words.forEach((w, wi) => {
+    const first = spans.find(s => s.syl === i), last = spans.find(s => s.syl === i + w.syllables.length - 1), start = i;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'word'; b.textContent = w.text + w.pause; b.dataset.key = 'w' + wi; b.tabIndex = -1;
+    b.style.left = first.x0 + 'px'; b.style.width = last.x1 - first.x0 - 4 + 'px'; b.onclick = () => select(start); track.append(b);
+    for (const s of w.syllables) {
+      const n = i++, sp = spans.find(q => q.syl === n), t = document.createElement('button');
+      t.type = 'button'; t.className = 'syl s' + s.stress; t.textContent = s.phones; t.dataset.key = 's' + n; t.setAttribute('aria-pressed', n === selected);
+      t.setAttribute('aria-label', `${w.text}, syllable ${n - start + 1} of ${w.syllables.length}, ${['weak', 'strong', 'medium'][s.stress]} stress`);
+      t.style.left = sp.x0 + 'px'; t.style.width = sp.x1 - sp.x0 - 4 + 'px'; t.onclick = () => select(n); track.append(t);
+    }
+  });
+  if (focused) { const f = track.querySelector(`[data-key="${focused}"]`); if (f) f.focus({ preventScroll: true }); }
+}
+function drawRibbon() {
+  if (!line || !spans.length) return;
+  const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--ink'), rule = css.getPropertyValue('--rule'), soft = css.getPropertyValue('--line'), picked = css.getPropertyValue('--picked');
+  const d = Math.min(2, devicePixelRatio || 1), W = Math.ceil(trackWidth);
+  if (cv.width !== Math.round(W * d) || cv.height !== CANVAS_H * d) { cv.width = Math.round(W * d); cv.height = CANVAS_H * d; cv.style.width = W + 'px'; cv.style.height = CANVAS_H + 'px'; }
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, CANVAS_H);
+  const sel = spans.find(s => s.syl === selected); if (sel) { g.fillStyle = picked; g.fillRect(sel.x0, 0, sel.x1 - sel.x0 - 4, CANVAS_H); }
+  g.strokeStyle = rule; g.lineWidth = 1; for (let s = -8; s <= 16; s += 4) { g.beginPath(); g.moveTo(0, yAt(s) + .5); g.lineTo(W, yAt(s) + .5); g.stroke(); }
+  g.fillStyle = soft;
+  for (const c of line.consonants) { const a = xAt(c.start), b = Math.max(a + 3, xAt(c.end)), h = clamp(6 + 26 * Math.sqrt(c.ampRel || 0.1), 8, 26); for (let x = a; x < b; x += 4) g.fillRect(x, CANVAS_H - 4 - h, 2, h); }
+  const v = state.voice, points = line.frames.map((f, i) => f[1] < 12 ? null : { x: xAt(i * FRAME_SECONDS), y: yAt(12 * Math.log2(f[0] / 1000) * v.melody + line.curves.pitch[i]), w: clamp(v.weight + line.curves.weight[i], 0, 1), a: clamp(1 + line.curves.loudness[i] / 16, .3, 1) });
+  g.lineCap = 'round';
+  for (const pass of [0, 1]) for (let i = 1; i < points.length; i++) {
+    const p = points[i - 1], q = points[i]; if (!p || !q) continue;
+    g.globalAlpha = q.a; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.lineWidth = 3 + 15 * q.w + (pass ? 0 : 4); g.strokeStyle = pass ? mixColor(v.size, q.w) : ink; g.stroke();
+  }
+  g.globalAlpha = 1;
+  if (playing && !building) { const x = xAt(position); g.fillStyle = ink; g.fillRect(x - 1.5, 0, 3, CANVAS_H); }
+}
+function drawAll() { if (!line) return; placeSpans(); drawTiles(); drawRibbon(); drawPanel(); }
+function animate() {
+  if (!playing) return;
+  drawRibbon();
+  const box = $('score'), x = xAt(position); if ($('follow').checked && !dragging && (x < box.scrollLeft || x > box.scrollLeft + box.clientWidth - 40)) box.scrollLeft = x - 40;
+  requestAnimationFrame(animate);
+}
+function select(i) { selected = i; document.querySelectorAll('.syl').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === 's' + i)); drawPanel(); drawRibbon(); }
+
+// Drag the ribbon vertically to change a syllable's pitch.
+let dragging = null;
+cv.onpointerdown = e => {
+  if (!line) return; const x = e.offsetX, s = spans.find(p => p.syl >= 0 && x >= p.x0 && x < p.x1); if (!s) return;
+  select(s.syl); dragging = { y: e.clientY, from: syllables()[s.syl].pitch, before: snapshot(), moved: false }; cv.setPointerCapture(e.pointerId);
+};
+cv.onpointermove = e => { if (!dragging) return; const p = clamp(Math.round((dragging.from + (dragging.y - e.clientY) / 5.2) * 2) / 2, -12, 12), s = syllables()[selected]; if (p !== s.pitch) { s.pitch = p; dragging.moved = true; refreshCurves(); drawPanel(); } };
+cv.onpointerup = cv.onpointercancel = () => { if (dragging && dragging.moved) { remember(dragging.before); saveDraft(); } dragging = null; };
+
+// ---- Fullness: is the weight in balance with the size? Same thresholds as the Size and Weight toy. ----
+const FULLNESS_MARGIN = 0.18;
+function fullness(size, weight) {
+  const excess = weight - size;
+  if (excess > FULLNESS_MARGIN) return ['Overfull', 'Too much weight for this size. Expect buzzy, twangy, pressed.'];
+  if (excess < -FULLNESS_MARGIN) return ['Underfull', 'Too little weight for this size. Expect hollow, dull, empty.'];
+  return ['Full', 'Size and weight are in balance.'];
+}
+function showFullness() {
+  const v = state.voice, s = syllables()[selected];
+  const bold = text => { const b = document.createElement('strong'); b.textContent = text; return b; };
+  const [name, why] = fullness(v.size, v.weight);
+  $('voiceFull').replaceChildren(bold(name + '.'), ' ' + why);
+  // The syllable's own weight is added to the whole voice's, so it can land in a different zone.
+  if (s) $('sylFull').replaceChildren('This syllable is ', bold(fullness(v.size, clamp(v.weight + s.weight, 0, 1))[0].toLowerCase()), '.');
+}
+// Whether the ribbon scrolls along with playback, remembered in this browser.
+const FOLLOW_KEY = 'line-reading-follow';
+try { $('follow').checked = localStorage.getItem(FOLLOW_KEY) !== 'off'; } catch (e) { /* storage may be off */ }
+$('follow').onchange = e => { try { localStorage.setItem(FOLLOW_KEY, e.target.checked ? 'on' : 'off'); } catch (err) { /* storage may be off */ } };
+
+// ---- Controls ----
+function refreshCurves() { if (!line) return; line.curves = LineVoice.handleCurves(line.times, syllables(), line.frames.length); drawRibbon(); showFullness(); }
+const SYL_DIALS = [
+  { key: 'length', label: 'Length', min: .5, max: 2.5, step: .05, show: v => Math.round(v * 100) + '%' },
+  { key: 'pitch', label: 'Pitch', min: -12, max: 12, step: .5, show: v => signed(v, 1, 'semitones') },
+  { key: 'loudness', label: 'Loudness', min: -12, max: 9, step: .5, show: v => signed(v, 1, 'dB') },
+  { key: 'weight', label: 'Weight', min: -.6, max: .6, step: .01, show: v => signed(v * 100, 0, '') },
+];
+const LINE_DIALS = [
+  { key: 'size', label: 'Size', min: 0, max: 1, step: .005, show: v => Math.round(v * 100) },
+  { key: 'weight', label: 'Weight', min: 0, max: 1, step: .005, show: v => Math.round(v * 100) },
+  { key: 'pitch', label: 'Pitch', min: 80, max: 300, step: 1, show: v => Math.round(v) + ' Hz' },
+  { key: 'melody', label: 'Melody', min: 0, max: 2, step: .05, show: v => v === 0 ? 'monotone' : Math.round(v * 100) + '%' },
+  { key: 'speed', label: 'Speed', min: .5, max: 1.6, step: .05, show: v => Math.round(v * 100) + '%' },
+];
+function makeDial(box, prefix, dial, target, onInput, onCommit) {
+  const wrap = document.createElement('div'); wrap.className = 'dial'; const id = prefix + dial.key;
+  wrap.innerHTML = `<label for="${id}">${dial.label} <output></output></label><input id="${id}" type="range" min="${dial.min}" max="${dial.max}" step="${dial.step}">`; box.append(wrap);
+  const input = wrap.querySelector('input'), out = wrap.querySelector('output'); let before = null;
+  input.oninput = () => { if (!target()) return; if (before === null) before = snapshot(); target()[dial.key] = +input.value; out.textContent = dial.show(+input.value); onInput(dial.key); };
+  input.onchange = () => { if (before !== null) { remember(before); before = null; } saveDraft(); onCommit(dial.key); };
+  return () => { const v = target() ? target()[dial.key] : 0; input.value = v; out.textContent = dial.show(+v); };
+}
+const showSyl = SYL_DIALS.map(d => makeDial($('sylDials'), 'syl-', d, () => syllables()[selected], key => {
+  if (!base || !line) return;
+  if (key === 'length') { const old = line, next = layout(); line = Object.assign(next, { noise: old.noise, gate: null }); mute(true); placeSpans(); drawTiles(); drawRibbon(); } else refreshCurves();
+}, key => { if (key === 'length') rebuild(false); }));
+const showLine = LINE_DIALS.map(d => makeDial($('lineDials'), 'line-', d, () => state.voice, () => { drawRibbon(); showFullness(); }, key => { if (key === 'speed') rebuild(true); }));
+
+for (const [value, label] of [[0, 'Weak'], [2, 'Medium'], [1, 'Strong']]) {
+  const l = document.createElement('label'), r = document.createElement('input'); r.type = 'radio'; r.name = 'stress'; r.value = value;
+  r.onchange = () => change(() => { syllables()[selected].stress = value; }); l.append(r, label); $('stress').append(l);
+}
+function change(edit) { const before = snapshot(); edit(); remember(before); return rebuild(true); }
+$('only').onclick = () => change(() => { syllables().forEach((s, i) => { s.stress = i === selected ? 1 : 0; }); });
+$('reset').onclick = () => { const before = snapshot(), s = syllables()[selected], relength = s.length !== 1; Object.assign(s, LineVoice.NEUTRAL); remember(before); saveDraft(); drawPanel(); relength ? rebuild(false) : refreshCurves(); };
+$('pause').onchange = e => change(() => { wordAt(selected).pause = e.target.value; });
+$('setPron').onclick = () => {
+  const note = $('pronNote'); note.className = 'note';
+  try {
+    const word = wordAt(selected), sylls = LineVoice.syllablesFromPronunciation($('pron').value);
+    if (sylls.length === word.syllables.length) sylls.forEach((s, i) => { for (const k in LineVoice.NEUTRAL) s[k] = word.syllables[i][k]; });
+    const first = syllables().indexOf(word.syllables[0]); selected = first; change(() => { word.syllables = sylls; });
+  } catch (err) {
+    note.className = 'note bad';
+    note.textContent = err.badPhone ? `“${err.badPhone}” isn’t one of the sounds. Put a space between sounds, and see the list below.` : err.noVowel ? 'A word needs at least one vowel, like AH0.' : 'That pronunciation didn’t work.';
+  }
+};
+$('pron').onkeydown = e => { if (e.key === 'Enter') $('setPron').click(); };
+function drawPanel() {
+  const s = syllables()[selected]; if (!s) return; const w = wordAt(selected), n = w.syllables.indexOf(s) + 1;
+  $('sylName').textContent = w.syllables.length > 1 ? `${w.text}, syllable ${n}` : w.text;
+  document.querySelectorAll('#stress input').forEach(r => { r.checked = +r.value === s.stress; });
+  $('pronLabel').textContent = `Pronunciation of “${w.text}”`; if (document.activeElement !== $('pron')) { $('pron').value = LineVoice.wordPronunciation(w); $('pronNote').textContent = ''; $('pronNote').className = 'note'; }
+  $('pause').value = w.pause; showSyl.forEach(f => f()); showFullness();
+}
+$('undo').onclick = () => {
+  if (!history.length) return; state = JSON.parse(history.pop()); $('undo').disabled = !history.length; $('text').value = state.text; selected = clamp(selected, 0, syllables().length - 1); showLine.forEach(f => f()); base = null; rebuild(true);
+};
+async function readLine() {
+  const text = $('text').value.trim(), note = $('textNote'); note.className = 'note';
+  if (!text) { note.className = 'note bad'; note.textContent = 'Type a line first.'; return; }
+  try {
+    const words = LineVoice.wordsFromText(text), before = snapshot(), had = state.words.length;
+    state.text = text; state.words = words; selected = 0; base = null; if (had) remember(before); note.textContent = ''; $('score').scrollLeft = 0; await rebuild(true);
+  } catch (err) { note.className = 'note bad'; const why = explain(err); note.textContent = /blocks/.test(why) ? why : 'No English words found there. Try plain letters and numbers.'; console.warn(err); }
+}
+$('read').onclick = readLine; $('text').onkeydown = e => { if (e.key === 'Enter') readLine(); };
+
+const EXAMPLES = { AA: 'father', AE: 'cat', AH: 'cup', AO: 'saw', AW: 'cow', AX: 'about', AXR: 'butter', AY: 'my', EH: 'bed', ER: 'bird', EY: 'say', IH: 'sit', IY: 'see', OW: 'go', OY: 'boy', UH: 'book', UW: 'too', CH: 'chin', DH: 'this', HH: 'hat', JH: 'jam', NG: 'sing', SH: 'she', TH: 'thin', Y: 'yes', ZH: 'vision' };
+for (const p of [...LineVoice.VOWELS, ...LineVoice.CONSONANTS]) { const e = document.createElement('span'), b = document.createElement('b'); b.textContent = p; e.append(b, EXAMPLES[p] || 'as in spelling'); $('sounds').append(e); }
+
+// ---- WAV ----
+const WAV_RATE = 44100;
+async function renderLine(l, v) {
+  const frameLen = WAV_RATE * FRAME_SECONDS, speech = l.frames.length * frameLen, total = speech + Math.round(.15 * WAV_RATE), synth = new LineVoice.Generator({ sampleRate: WAV_RATE, glottalSourceType: 1 });
+  const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, total, WAV_RATE), buffer = ctx.createBuffer(2, total, WAV_RATE), voiced = buffer.getChannelData(0), hiss = buffer.getChannelData(1), chunk = new Float64Array(frameLen);
+  for (let f = 0; f < l.frames.length; f++) {
+    synth.generateFrame(paramsAt(l, f, v), chunk);
+    for (let i = 0; i < frameLen; i++) { const at = f * frameLen + i, t = at / WAV_RATE; voiced[at] = chunk[i] * LineVoice.readGate(l, t); hiss[at] = noiseAt(l, t, v.size); }
+  }
+  const source = ctx.createBufferSource(); source.buffer = buffer; connectOutput(ctx, source, ctx.destination); source.start();
+  return (await ctx.startRendering()).getChannelData(0);
+}
+const { encodeWav, zipOne } = LineVoice;
+// On claude.ai files are saved through the viewer, which does not accept .wav, so the WAV travels in a zip.
+const hosted = !!(window.claude && window.claude.use), saver = hosted ? window.claude.use('downloads').catch(() => null) : null;
+if (hosted) $('wav').textContent = 'Download WAV (zipped)';
+$('wav').onclick = async () => {
+  const note = $('status'); $('wav').disabled = true; note.textContent = 'Rendering…';
+  try {
+    const name = state.text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'line', wav = encodeWav(await renderLine(line, { ...state.voice }), WAV_RATE);
+    if (hosted) { const d = await saver; if (!d) throw { code: 'unavailable' }; await d.save({ filename: name + '.zip', data: zipOne(name + '.wav', wav) }); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })); a.download = name + '.wav'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+    note.textContent = 'Saved ' + name + (hosted ? '.zip' : '.wav');
+  } catch (err) { note.textContent = err && err.code === 'declined' ? 'Not saved.' : err && err.code === 'rate_limited' ? 'Too many saves just now. Wait a moment and try again.' : err && err.code ? 'Saving isn’t available here. Try a desktop browser.' : 'The file could not be rendered.'; console.warn(err); }
+  $('wav').disabled = building || !line;
+};
+
+// ---- Start ----
+addEventListener('resize', () => { if (line) drawAll(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawRibbon);
+new MutationObserver(drawRibbon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+(function start() {
+  let draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { /* none */ }
+  if (draft && Array.isArray(draft.words) && draft.words.length && draft.voice) state = { ...state, ...draft, voice: { ...state.voice, ...draft.voice } };
+  $('text').value = state.text; showLine.forEach(f => f());
+  state.words.length ? rebuild(true) : readLine();
+})();
+</script>
+</body>
+</html>

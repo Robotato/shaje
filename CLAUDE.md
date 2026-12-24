@@ -1,0 +1,68 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repository is
+
+Shaje is a planned browser-based text-to-speech performance editor for game dialogue. **Shaje itself has not been started.** The only code is `line-reading/`, the working prototype it will be built from.
+
+- `line-reading/docs/design-brief.md` is the specification. Read the relevant section before designing or building anything. Items marked **[Proposed]** are not approved: ask the owner before building on them. Everything else is decided.
+- The brief's "Build order" has five stages, each usable before the next begins. "Checks that matter most" lists the behavior to test for.
+- `line-reading/README.md` explains how text becomes sound and lists known traps.
+
+## Commands
+
+Run from `line-reading/`. There is no linter, dev server or watch mode.
+
+```
+npm ci
+npm test
+node --test --test-name-pattern='length stretches' tests/line.test.mjs   # one test, by name
+npm run build        # writes dist/*.html (gitignored); open them directly in a browser
+npm run calibrate    # overwrites data/loudness.json; run after changing openPhaseRatio, tiltDb or formant scaling in src/voice.js
+npm run tracks       # overwrites data/preset-tracks.json
+```
+
+`npm run calibrate` changes some values by about 0.1 dB on every run, because of the randomness described below. A diff that small is not a real change.
+
+Tests cover `src/` only. Nothing tests the pages, so check page changes in a browser.
+
+## Architecture
+
+Two synths share the work:
+
+- **klatt-lf-synth** turns text or ARPAbet into a *plan*: a timeline of pitch, voicing and mouth shapes (`knots`), consonants and stop closures. It also renders consonant noise, ahead of time.
+- **klatt-syn** (`Generator`) performs the voiced part live, one 10 ms frame at a time.
+
+The path through the code, for Line Reading:
+
+```
+wordsFromText → composeLine → stretchLine → framesOf + handleCurves → frameParams → Generator
+                                         └→ renderNoise (slow) → readNoise / readGate, mixed in per sample
+```
+
+What to redo after an edit depends on where it enters that path:
+
+| Edit | Restart from |
+|---|---|
+| Stress, pronunciation, pauses, speed | `composeLine` (shifts rhythm and melody of the whole line) |
+| Length | `stretchLine` |
+| Syllable pitch, loudness, weight | `handleCurves` only |
+| Voice size, weight, pitch, melody | Nothing; read live for each frame |
+
+Engine logic is split between `src/` and the pages:
+
+- `src/voice.js` is the base layer, used by both pages. `src/line.js` adds words, syllables and handles on top.
+- The inline script in `pages/line-reading.html` holds state, undo and playback, **and also sound-affecting code**: `paramsAt` (applies melody, combines handles with voice settings), `loudnessDb`, `noiseAt` and `connectOutput` (5 kHz low-pass on the voice only, then a limiter). Reusing `src/` alone will not reproduce the page's sound. `loudnessDb` and `connectOutput` are duplicated in `pages/size-and-weight.html`.
+- Live playback and WAV rendering are separate loops that must stay in step, so files match what is heard.
+- `scripts/build.mjs` bundles each entry point as a global (`LineVoice`, `LiveVoice`) and fills the `/*BUNDLE*/`, `/*LOUDNESS*/` and `/*TRACKS*/` placeholders in the pages.
+
+## Constraints
+
+- **The voiced part is not deterministic.** klatt-syn uses unseeded `Math.random()` for its noise source and flutter offset (`node_modules/klatt-syn/dist/Klatt.js`), so two renders of the same line differ. The brief requires identical audio after reload and repeatable exports, so this needs solving in Shaje. Consonant noise is repeatable (`seed: 1`).
+- **Do not upgrade `klatt-lf-synth` or `klatt-syn` casually.** They are pinned because a new version can change how every saved line sounds.
+- **Validate ARPAbet with `syllablesFromPronunciation`** before it reaches the engine, which reads unknown sounds aloud as letters.
+- **Syllables are matched to words by count**, since ARPAbet input loses word boundaries. `composeLine` throws if the count changes.
+- **Keep `landmarks` when transforming a plan.** `synthesizeFromPlan` rejects a plan without it.
+- **Size and weight ranges, and the 0.18 fullness margin, are hand-picked guesses.** Do not present them as measured values.
+- Keep `THIRD_PARTY_LICENSES.md` with anything distributed.
