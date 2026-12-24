@@ -32,20 +32,24 @@ test('moving a voice slider is heard during playback', async ({ page }) => {
       window.recorded = [];
       await new Promise(done => setTimeout(done, 1700)); // long enough to be sure of some speech
       const samples = window.recorded;
-      // The delay at which the loudest part best matches itself is one cycle of its pitch.
+      // Delay the loudest part until it matches itself. Whole numbers of cycles all match well, so take the shortest.
       let loudest = 0;
       let start = 0;
       for (let i = 0; i + 4096 < samples.length; i += 2048) {
         const energy = samples.slice(i, i + 4096).reduce((sum, x) => sum + x * x, 0);
         if (energy > loudest) [loudest, start] = [energy, i];
       }
-      let best = 0;
-      let period = 0;
-      for (let delay = 110; delay < 600; delay++) {
+      const matches: number[] = [];
+      for (let delay = 0; delay < 600; delay++) {
         let match = 0;
         for (let i = 0; i < 3000; i++) match += samples[start + i] * (samples[start + i + delay] ?? 0);
-        if (match > best) [best, period] = [match, delay];
+        matches.push(match);
       }
+      const SHORTEST_PERIOD = 110; // 400 Hz, above any pitch used here
+      const best = Math.max(...matches.slice(SHORTEST_PERIOD));
+      const period = matches.findIndex(
+        (match, delay) => delay >= SHORTEST_PERIOD && match > 0.85 * best && match >= matches[delay - 1] && match >= matches[delay + 1],
+      );
       return 44100 / period;
     });
   expect(Math.abs((await pitchNow()) - 175)).toBeLessThan(12);
