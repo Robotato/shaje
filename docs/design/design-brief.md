@@ -20,7 +20,7 @@ It is designed and tested for English. Text in other languages is not blocked, b
 
 ## Starting point
 
-Build on the `line-reading` project, in the folder of that name. Shaje itself lives at the repository root, and `line-reading` stays as a reference. Keep its engine code (`src/`), its tests, and every feature of the Line Reading page, including the fullness label, follow-playback toggle, undo and pronunciation checks. Its README explains how text becomes sound and lists known traps. The XY pad comes from its other page, Size and Weight.
+Build on the `line-reading` project, in the folder of that name. Shaje itself lives at the repository root, and `line-reading` stays as a reference. Keep its engine code (`src/`), its tests, and every feature of the Line Reading page, including the fullness label, follow-playback toggle, undo and pronunciation checks. Add redo, which it lacks. Its README explains how text becomes sound and lists known traps. The XY pad comes from its other page, Size and Weight.
 
 Replace three things:
 
@@ -28,7 +28,7 @@ Replace three things:
 - **Main-thread rendering.** Consonant noise took 0.2 to 0.4 seconds to render per second of speech in testing, and it freezes the page meanwhile. Move it to a Web Worker and cache the result per node.
 - **ScriptProcessorNode,** which is deprecated, with an AudioWorklet.
 
-Also replace the browser's low-pass filter and limiter with our own, and run all sound at 44.1 kHz, so playback and exports match and browsers differ as little as possible.
+Also replace the browser's low-pass filter and limiter with our own, and run all sound at 44.1 kHz, so playback and exports match and browsers differ as little as possible. The limiter softens peaks but has no hard ceiling, so a very loud line can clip.
 
 ## Core concepts
 
@@ -141,7 +141,7 @@ A preset holding voice settings and an effect rack, saved to and loaded from dis
 
 Two panes: side by side on desktop, tabs on mobile.
 
-- **Top bar:** file options and playback. On mobile this splits, with file options at the top and playback at the bottom.
+- **Top bar:** file options, undo and redo, and playback. On mobile this splits, with file options at the top and playback at the bottom.
 - **Timeline pane:** the graph. On desktop it is resizable and starts at about 20% of the window.
 - **Node pane:** everything about the open node.
 

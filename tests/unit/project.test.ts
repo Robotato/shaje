@@ -189,6 +189,24 @@ describe('undo', () => {
     expect(store.canUndo()).toBe(false);
   });
 
+  test('redo restores what undo took back, until something new is changed', () => {
+    const store = new ProjectStore(createProject());
+    store.change(setPitch(180));
+    store.change(setPitch(190));
+    store.undo();
+    store.undo();
+    store.redo();
+    expect(pitchOf(store)).toBe(180);
+    store.redo();
+    expect(pitchOf(store)).toBe(190);
+    expect(store.canRedo()).toBe(false);
+    store.undo();
+    store.change(setPitch(200));
+    expect(store.canRedo()).toBe(false);
+    store.undo();
+    expect(pitchOf(store)).toBe(180);
+  });
+
   test('never reuses a syllable ID', () => {
     const store = new ProjectStore(createProject());
     store.change(project =>

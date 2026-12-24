@@ -123,7 +123,7 @@ test('files made elsewhere give a warning or a reason', async ({ page }) => {
   await expect(textBox(page)).toHaveValue('I never said she stole my money.');
 });
 
-test('undo takes back one drag at a time', async ({ page }) => {
+test('undo takes back one drag at a time, and redo restores it', async ({ page }) => {
   const pitch = page.getByRole('slider', { name: 'Pitch' });
   const box = (await pitch.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
@@ -134,6 +134,15 @@ test('undo takes back one drag at a time', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(pitch).toHaveValue('175');
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
+
+  const redo = page.getByRole('button', { name: 'Redo' });
+  await redo.click();
+  await expect(pitch).not.toHaveValue('175');
+  await page.keyboard.press('Control+z');
+  await expect(pitch).toHaveValue('175');
+  await page.keyboard.press('Control+Shift+Z');
+  await expect(pitch).not.toHaveValue('175');
+  await expect(redo).toBeDisabled();
 });
 
 test('the pad sets size and weight', async ({ page }) => {
@@ -155,7 +164,10 @@ test('unspeakable text is kept and pointed out', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Play' })).toBeDisabled();
 });
 
-test('nothing runs off the side of the page', async ({ page }) => {
+test('nothing runs off the side of the page', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 667 }); // the smallest common phone
+  const rowOf = async (name: string) => (await page.getByRole('button', { name }).boundingBox())!.y;
+  expect(await rowOf('Redo')).toBe(await rowOf('New'));
   await page.getByRole('button', { name: 'Pad' }).click();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBe(0);

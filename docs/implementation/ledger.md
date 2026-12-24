@@ -19,9 +19,9 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 | Step | Status |
 |---|---|
 | 1. Foundations | Done |
-| 2. Engine | Built. Owner to compare the limiters by ear |
+| 2. Engine | Done. Owner compared the limiters by ear and approved ours |
 | 3. Utterance and project format | Done |
-| 4. A page that speaks | Built. Owner to try it on a phone |
+| 4. A page that speaks | Done. Owner tried it, including on a phone |
 | 5. Syllable row | Not started |
 | 6. Curve window | Not started |
 | 7. Silences | Not started |
@@ -45,7 +45,7 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 
 - Length is one amount per syllable, as in the prototype.
 - Curves and voice settings keep the prototype's ranges. Size has no per-syllable range there, so it takes weight's: ±0.6.
-- One undo history covers the whole project, and is not saved in the file.
+- One undo and redo history covers the whole project, and is not saved in the file.
 - Stage 1 keeps the prototype's colors and fonts, moved into the theme file.
 
 ## Open

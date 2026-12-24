@@ -95,9 +95,13 @@ function FileBar({ showNotice }: { showNotice(notice: string | null): void }) {
       if (event.key === 's') {
         event.preventDefault();
         void save();
-      } else if (event.key === 'z' && !event.shiftKey && !isTyping) {
+      } else if (!isTyping && event.key.toLowerCase() === 'z') {
         event.preventDefault();
-        store.undo();
+        if (event.shiftKey) store.redo();
+        else store.undo();
+      } else if (!isTyping && event.key === 'y') {
+        event.preventDefault();
+        store.redo();
       }
     };
     addEventListener('keydown', onKeyDown);
@@ -110,8 +114,22 @@ function FileBar({ showNotice }: { showNotice(notice: string | null): void }) {
       <button type="button" onClick={startNew}>New</button>
       <button type="button" onClick={open}>Open</button>
       <button type="button" onClick={save}>Save</button>
-      <button type="button" onClick={store.undo} disabled={!store.canUndo()}>Undo</button>
+      <button type="button" className="icon" aria-label="Undo" title="Undo" onClick={store.undo} disabled={!store.canUndo()}>
+        <TurnBackArrow />
+      </button>
+      <button type="button" className="icon" aria-label="Redo" title="Redo" onClick={store.redo} disabled={!store.canRedo()}>
+        <TurnBackArrow isMirrored />
+      </button>
     </div>
+  );
+}
+
+/** The usual undo arrow, or mirrored for redo. */
+function TurnBackArrow({ isMirrored = false }: { isMirrored?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" transform={isMirrored ? 'scale(-1 1)' : undefined}>
+      <path d="M9 4 4 9l5 5M4 9h10a5.5 5.5 0 0 1 0 11h-4" />
+    </svg>
   );
 }
 

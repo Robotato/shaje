@@ -6,6 +6,8 @@ const LONGEST_HISTORY = 200;
 export class ProjectStore {
   private current: Project;
   private past: Project[] = [];
+  /** What undo took back, most recent last. */
+  private future: Project[] = [];
   private gesture: string | null = null;
   private readonly listeners = new Set<() => void>();
 
@@ -16,6 +18,7 @@ export class ProjectStore {
   // Arrow functions, so React can be handed these without losing `this`.
   readonly get = (): Project => this.current;
   readonly canUndo = (): boolean => this.past.length > 0;
+  readonly canRedo = (): boolean => this.future.length > 0;
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -30,6 +33,7 @@ export class ProjectStore {
     if (next === this.current) return;
     const continues = gesture !== null && gesture === this.gesture;
     if (!continues) this.past = [...this.past.slice(1 - LONGEST_HISTORY), this.current];
+    this.future = []; // a new change starts a new history from here
     this.gesture = gesture;
     this.set(next);
   }
@@ -42,13 +46,24 @@ export class ProjectStore {
     const previous = this.past.at(-1);
     if (!previous) return;
     this.past = this.past.slice(0, -1);
+    this.future = [...this.future, this.current];
     this.gesture = null;
     this.set(keepCounters(previous, this.current));
+  };
+
+  readonly redo = (): void => {
+    const next = this.future.at(-1);
+    if (!next) return;
+    this.future = this.future.slice(0, -1);
+    this.past = [...this.past, this.current];
+    this.gesture = null;
+    this.set(keepCounters(next, this.current));
   };
 
   /** Replaces everything, such as when a file is opened. This cannot be undone. */
   open(project: Project): void {
     this.past = [];
+    this.future = [];
     this.gesture = null;
     this.set(project);
   }
