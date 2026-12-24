@@ -53,7 +53,7 @@ export async function setText(page: Page, text: string): Promise<void> {
 }
 
 export async function downloaded(page: Page, buttonName: string): Promise<{ bytes: Buffer; name: string }> {
-  const [download]: [Download, void] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: buttonName }).click()]);
+  const [download]: [Download, void] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: buttonName, exact: true }).click()]);
   return { bytes: await readFile(await download.path()), name: download.suggestedFilename() };
 }
 
@@ -61,6 +61,6 @@ export async function downloaded(page: Page, buttonName: string): Promise<{ byte
 export const wavSamples = (wav: Buffer): number[] => Array.from({ length: (wav.length - 44) / 2 }, (_, i) => wav.readInt16LE(44 + i * 2));
 
 export async function openFile(page: Page, name: string, contents: string | Buffer): Promise<void> {
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Open' }).click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Open', exact: true }).click()]);
   await chooser.setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(contents) });
 }

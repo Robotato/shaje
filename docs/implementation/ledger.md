@@ -22,7 +22,7 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 | 2. Engine | Done. Owner compared the limiters by ear and approved ours |
 | 3. Utterance and project format | Done |
 | 4. A page that speaks | Done. Owner tried it, including on a phone |
-| 5. Syllable row | Not started |
+| 5. Syllable row | Built. Owner to try |
 | 6. Curve window | Not started |
 | 7. Silences | Not started |
 | 8. Text editing with preview | Not started |
@@ -40,9 +40,15 @@ Done before stage 1: voices are repeatable, seeded from the node ID (`createVoic
 | The text engine's separate WebAssembly file, not the version with it built in | The page and the worker share one download instead of loading 3.6 MB each |
 | Our limiter follows the browser's compression curve, with simpler timing | Measured against Chromium on five varied lines, the difference is 31 to 51 dB below the signal. Like the browser's, it does not stop a line shouted at +9 dB from clipping |
 | The page and the worker each load the text engine | Reading a line takes a few milliseconds, so the page can do it at once and always has up-to-date timing. Only the slow part, consonant noise, waits for the worker |
+| The selected syllable is remembered as a place in the line, not by its ID | It stays put when a word is retyped and gets new syllables |
+| Removing a syllable deletes its curves | Its ID is never used again, and undo restores both |
 
 ## Assumed unless the owner objects
 
+- Changing one syllable's sounds keeps its stress, unless a stress number is typed.
+- An added syllable is a weak "uh". It goes before any silence, so a silence after a word stays after it.
+- Removing a syllable moves the silence the user set after it to the syllable before, unless that has its own.
+- "Reset length and curves" leaves stress, sounds and silences alone, as in the prototype.
 - Length is one amount per syllable, as in the prototype.
 - Curves and voice settings keep the prototype's ranges. Size has no per-syllable range there, so it takes weight's: ±0.6.
 - One undo and redo history covers the whole project, and is not saved in the file.

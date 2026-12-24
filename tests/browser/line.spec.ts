@@ -104,7 +104,7 @@ test('a saved project reopens with identical audio', async ({ page }) => {
   const file = await downloaded(page, 'Save');
   expect(file.name).toBe('save-this-one.shaje.json');
 
-  await page.getByRole('button', { name: 'New' }).click();
+  await page.getByRole('button', { name: 'New', exact: true }).click();
   await expect(textBox(page)).toHaveValue('I never said she stole my money.');
   await openFile(page, file.name, file.bytes);
   await expect(textBox(page)).toHaveValue('Save this one.');

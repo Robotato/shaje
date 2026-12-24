@@ -87,7 +87,14 @@ For example, changing "I never said she stole my money" to "I never said he stol
 - A replaced word with the same number of syllables ("money" and "wallet") inherits the old word's curves, lengths, silences, per-syllable effect amounts and any stress the user set, marked in the preview. It never inherits pronunciation. Otherwise it starts fresh.
 - The preview is skipped when no edits would be lost and nothing was inherited. Undo still covers it.
 
+Typed text takes effect only when the user applies it. Until then Play says the old line, and a small red dot marks the text as not applied. Typed pronunciations work the same way.
+
 **Direct syllable editing.** Syllables can also be added, removed and changed one at a time in the syllable row, without touching the text. The text is then what the game displays and the syllables are what is spoken, and the two may differ.
+
+Retyping a word's pronunciation follows the same idea as replacing a word:
+
+- **Same number of syllables:** curves, lengths and silences carry over. Stress comes from what was typed.
+- **Different number:** curves, lengths and stress start fresh. The silence after the word stays.
 
 ## Effects
 

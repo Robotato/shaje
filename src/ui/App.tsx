@@ -3,8 +3,7 @@ import { createProject } from '../project/project.ts';
 import { projectFromJson, ProjectFileError, projectToJson } from '../project/project-file.ts';
 import { usePlayerStatus, useProject, useServices } from './app-context.ts';
 import { fileNameFrom, pickFile, saveProjectFile } from './files.ts';
-import { LineEditor } from './LineEditor.tsx';
-import { VoicePanel } from './VoicePanel.tsx';
+import { NodePane } from './NodePane.tsx';
 
 export function App({ firstNotice }: { firstNotice: string | null }) {
   const [notice, setNotice] = useState(firstNotice);
@@ -28,10 +27,7 @@ export function App({ firstNotice }: { firstNotice: string | null }) {
           </button>
         </div>
       )}
-      <main className="node-pane">
-        <VoicePanel id={openNode} />
-        <LineEditor id={openNode} />
-      </main>
+      <NodePane key={openNode} id={openNode} />
       <footer>
         Speech by <a href="https://github.com/chdh/klatt-syn">klatt-syn</a> and{' '}
         <a href="https://github.com/KasumiKitsune/klatt-lf-synth">klatt-lf-synth</a>. <a href="THIRD_PARTY_LICENSES.md">Licenses</a>

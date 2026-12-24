@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { encodeWav } from '../engine/wav.ts';
 import { readLine, shouldBeSpoken } from '../project/read-line.ts';
 import type { NodeId } from '../project/project.ts';
 import { useNode, usePlayerStatus, useServices } from './app-context.ts';
 import { download, fileNameFrom } from './files.ts';
+import { UnappliedMark } from './UnappliedMark.tsx';
 
 /** The text of the line and who says it. */
 export function LineEditor({ id }: { id: NodeId }) {
@@ -15,11 +16,13 @@ export function LineEditor({ id }: { id: NodeId }) {
   // draft is out of date and is dropped.
   const [draft, setDraft] = useState({ typed: source.text, basis: source.text });
   const typed = draft.basis === source.text ? draft.typed : source.text;
+  const text = typed.trim().replace(/\s+/g, ' ');
+  const isUnapplied = text !== source.text;
   const [isRendering, setIsRendering] = useState(false);
+  const textId = useId();
 
   const applyText = () => {
-    const text = typed.trim().replace(/\s+/g, ' ');
-    if (text === source.text) return;
+    if (!isUnapplied) return;
     change(current => ({ ...current, source: { text, ...readLine(text, current.source.nextSyllableNumber) } }));
     setDraft({ typed: text, basis: text });
   };
@@ -38,9 +41,13 @@ export function LineEditor({ id }: { id: NodeId }) {
   return (
     <section className="line-editor" aria-labelledby="line-heading">
       <h2 id="line-heading">Line</h2>
-      <label>
-        Text
+      <div className="field">
+        <div className="field-head">
+          <label htmlFor={textId}>Text</label>
+          {isUnapplied && <UnappliedMark />}
+        </div>
         <textarea
+          id={textId}
           rows={2}
           value={typed}
           onChange={event => setDraft({ typed: event.target.value, basis: source.text })}
@@ -50,9 +57,9 @@ export function LineEditor({ id }: { id: NodeId }) {
             applyText();
           }}
         />
-      </label>
+      </div>
       <div className="row">
-        <button type="button" disabled={typed.trim() === source.text} onClick={applyText}>
+        <button type="button" disabled={!isUnapplied} onClick={applyText}>
           Update line
         </button>
         <button type="button" disabled={!canPlay || isRendering} onClick={downloadWav}>
